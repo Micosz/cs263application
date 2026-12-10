@@ -13,7 +13,7 @@ function createPool() {
   const url = process.env.DATABASE_URL;
   if (!url) {
     throw new Error(
-      "ยังไม่ได้ตั้งค่า DATABASE_URL (ดู .env.example และ README หัวข้อเตรียมฐานข้อมูล)",
+      "ยังไม่ได้ตั้งค่า DATABASE_URL (ดู .env.example และ docs/DEVELOPMENT.md หัวข้อเตรียมฐานข้อมูล)",
     );
   }
   return new Pool({
