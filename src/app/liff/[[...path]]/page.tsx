@@ -1,5 +1,5 @@
 import { lineEnv } from "@/lib/line/config";
-import { safeNext } from "@/lib/safe-next";
+import { liffTargetFromPath } from "@/lib/liff-path";
 import { LiffEntry } from "./LiffEntry";
 
 export const metadata = { title: "เปิดใน LINE" };
@@ -12,12 +12,5 @@ export default async function LiffPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { path } = await params;
-  const sp = await searchParams;
-  const qs = new URLSearchParams();
-  for (const [k, v] of Object.entries(sp)) {
-    if (k.startsWith("liff.") || k === "code" || k === "state" || typeof v !== "string") continue;
-    qs.set(k, v);
-  }
-  const raw = `/${(path ?? []).map(encodeURIComponent).join("/")}${qs.size ? `?${qs}` : ""}`;
-  return <LiffEntry liffId={lineEnv.liffId()} target={safeNext(raw)} />;
+  return <LiffEntry liffId={lineEnv.liffId()} target={liffTargetFromPath(path, await searchParams)} />;
 }

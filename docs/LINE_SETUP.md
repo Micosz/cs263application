@@ -102,15 +102,73 @@ from notifications order by created_at desc limit 10;
 | LIFF ขึ้น “ไม่มี ID token” | LIFF app ยังไม่ติ๊ก scope **openid** |
 | ล็อกอินแล้วขึ้น 400/“invalid client” | Channel ID/secret สลับกับของ Messaging API channel |
 
-## (ไม่บังคับ) Rich menu
+## Rich menu (เมนู 6 ช่องใต้แชท)
 
-ดีไซน์มีเมนูในแชท 6 ช่อง สร้างได้ที่ OA Manager → Chat screen → Rich menus โดยตั้ง Action = Link:
+ผู้ใช้กดเมนูใต้แชท OA เพื่อเข้าเว็บได้ทุกเมื่อ ไม่ต้องรอข้อความแจ้งเตือน ทำหลังขั้น 1–3 (ต้องมี LIFF ID และ channel access token แล้ว)
 
-| ช่อง | ลิงก์ |
+| ช่อง (ซ้าย→ขวา บน→ล่าง) | กดแล้ว | หน้าเว็บ |
+|---|---|---|
+| ทบทวนรอบนี้ | `https://liff.line.me/<LIFF ID>/review` | `/review` |
+| คำขอถึงฉัน | `https://liff.line.me/<LIFF ID>/requests` | `/requests` |
+| ของฉัน | `https://liff.line.me/<LIFF ID>/mine` | `/mine` |
+| เปิดเว็บเต็ม | `https://liff.line.me/<LIFF ID>/` | `/` (หน้าหลัก) |
+| ตั้งค่าแจ้งเตือน | `https://liff.line.me/<LIFF ID>/account` | `/account` (หน้า “บัญชี” ส่วน “แจ้งเตือนทาง LINE เมื่อ”) |
+| ติดต่อผู้ดูแล | ส่งข้อความ `ติดต่อผู้ดูแล` เข้าแชท | บอทตอบ “ติดต่อผู้ดูแลระบบ งานไอที ห้อง 213” (webhook) |
+
+ลิงก์ LIFF เปิดหน้าเว็บในแอป LINE และเข้าสู่ระบบให้อัตโนมัติ (LINE เปิด `https://<โดเมน>/liff/...` แล้วหน้านั้นพาไปหน้าตามตาราง)
+ชื่อช่อง ลิงก์ และพื้นที่กดอยู่ที่ `src/lib/line/rich-menu.ts` รูปอยู่ที่ `scripts/rich-menu/rich-menu.png` (2500×1686 px)
+
+### สร้างด้วยสคริปต์ (แนะนำ)
+
+1. ใส่ค่าใน `.env.local` บนเครื่องตัวเอง (ไฟล์นี้ไม่ขึ้น Git) หรือพิมพ์นำหน้าคำสั่ง
+
+```bash
+NEXT_PUBLIC_LIFF_ID=1234567890-AbCdEfGh
+LINE_MESSAGING_CHANNEL_ACCESS_TOKEN=<token จากขั้น 1.4>
+```
+
+2. ตรวจก่อนโดยยังไม่ติดต่อ LINE ดูว่าลิงก์ทุกช่องมี LIFF ID ที่ถูกต้อง
+
+```bash
+npm run line:rich-menu -- --dry-run
+```
+
+3. สร้างจริง
+
+```bash
+npm run line:rich-menu
+```
+
+สคริปต์ทำตามลำดับ: ตรวจเมนูกับ LINE → สร้างเมนู → อัปโหลดรูป → ตั้งเป็นเมนูเริ่มต้นของทุกคน → ลบเมนูเวอร์ชันเก่าที่สคริปต์เคยสร้าง (ชื่อ `asset-tracker-main`) จบแล้วพิมพ์ `richMenuId` ของเมนูใหม่
+ถ้าขั้นไหนไม่สำเร็จจะแสดงขั้นนั้น HTTP status และข้อความจาก LINE แล้วลบเมนูที่สร้างค้างไว้ เมนูเดิมยังใช้ได้ตามเดิม (สคริปต์ไม่พิมพ์ token ออกมา)
+
+**ตรวจผล:**
+- เปิดแชท OA ในแอป LINE บนมือถือ → มีแถบ “เมนู” ใต้ช่องพิมพ์ กดแล้วเห็นรูป 6 ช่อง (ถ้ายังไม่ขึ้น ออกจากห้องแชทแล้วเข้าใหม่ อาจใช้เวลาสักครู่)
+- กด “คำขอถึงฉัน” → เปิดหน้าต่างในแอป LINE → เข้าสู่ระบบอัตโนมัติ → หน้า “คำขอ” ทำแบบเดียวกันกับช่องอื่นตามตาราง
+- กด “ติดต่อผู้ดูแล” → ในแชทมีข้อความ “ติดต่อผู้ดูแล” จากเรา แล้วบอทตอบ “ติดต่อผู้ดูแลระบบ งานไอที ห้อง 213” (ถ้าไม่ตอบ ตรวจ Webhook ในขั้น 1.3–1.5)
+
+**เปลี่ยนเมนูภายหลัง:** แก้ชื่อ/ลิงก์ใน `src/lib/line/rich-menu.ts` ถ้าข้อความในรูปเปลี่ยนให้วาดรูปใหม่ด้วย `npm run line:rich-menu:image` (ใช้ Chromium ของ Playwright ถ้าเครื่องยังไม่มี: `npm i --no-save playwright` แล้ว `npx playwright install chromium`) จากนั้นรัน `npm run line:rich-menu` ซ้ำ LINE แก้รูปของเมนูเดิมไม่ได้ สคริปต์จึงสร้างเมนูใหม่ทุกครั้งแล้วลบของเก่าให้ (รันซ้ำได้ แต่ LINE จำกัดการสร้าง/ลบเมนูไว้ชั่วโมงละ 100 ครั้ง) ถ้าเปลี่ยน LIFF ID ต้องรันใหม่เช่นกัน
+
+| อาการ | สาเหตุ / วิธีแก้ |
 |---|---|
-| คำขอถึงฉัน | `https://liff.line.me/<LIFF ID>/requests` |
-| ของฉัน | `https://liff.line.me/<LIFF ID>/mine` |
-| ทบทวนรอบนี้ | `https://liff.line.me/<LIFF ID>/review` |
-| เปิดเว็บเต็ม | `https://liff.line.me/<LIFF ID>/` |
-| ตั้งค่าแจ้งเตือน | `https://liff.line.me/<LIFF ID>/account` |
-| ติดต่อผู้ดูแล | Text: `ติดต่อผู้ดูแล` (บอทตอบ “ติดต่อผู้ดูแลระบบ งานไอที ห้อง 213”) |
+| `LIFF ID ไม่ถูกต้อง` | ใส่ URL เต็มหรือค่าผิด ให้ใช้เฉพาะ LIFF ID เช่น `1234567890-AbCdEfGh` |
+| `HTTP 401` | token ผิด หมดอายุ หรือเป็นของ LINE Login channel ต้องใช้ token ของ Messaging API channel |
+| `HTTP 429` | สร้าง/ลบเมนูเกินชั่วโมงละ 100 ครั้ง รอแล้วรันใหม่ |
+| กดช่องแล้วขึ้นหน้าเข้าสู่ระบบบนเว็บ | ยังไม่ใส่ `NEXT_PUBLIC_LIFF_ID` บน Vercel หรือยังไม่ redeploy |
+| เมนูไม่เปลี่ยนตามที่ตั้งใน OA Manager | เมนูเริ่มต้นที่ตั้งผ่าน Messaging API มาก่อนเมนูจาก OA Manager ให้ใช้วิธีใดวิธีหนึ่ง |
+
+### ทางเลือก: สร้างเองใน OA Manager
+
+ใช้เมื่อไม่ต้องการรันสคริปต์ (ไม่ต้องใช้ token) แต่ต้องตั้งเองทุกครั้งที่เปลี่ยน
+
+1. **เข้าเมนู:** <https://manager.line.biz> → เลือก OA → **Chat screen → Rich menus → Create**
+2. ตั้งชื่อ ช่วงเวลาแสดง (เช่น ตั้งแต่วันนี้ ไม่มีวันสิ้นสุด) Menu bar label = **Custom text** `เมนู` และ Default behavior = **Shown**
+3. **Template → Large** แบบ 6 ช่อง (3×2) → **Image → Upload image** เลือกไฟล์ `scripts/rich-menu/rich-menu.png` จาก repo
+4. ตั้ง Action ของช่อง A–F ตามลำดับในรูป (A–C แถวบน D–F แถวล่าง): ช่อง A–E เลือก **Link** แล้วใส่ลิงก์ตามตารางด้านบน (แทน `<LIFF ID>` ด้วยค่าจริง) ช่อง F เลือก **Text** แล้วใส่ `ติดต่อผู้ดูแล`
+5. **Save** แล้วตรวจผลแบบเดียวกับข้างบน
+
+ถ้าเคยรันสคริปต์ไว้แล้ว เมนูจากสคริปต์จะแสดงแทนเมนูจาก OA Manager ให้ยกเลิกเมนูเริ่มต้นที่ตั้งผ่าน API ก่อน (คำสั่งนี้ไม่ลบเมนู แค่เลิกใช้เป็นค่าเริ่มต้น)
+
+```bash
+curl -X DELETE https://api.line.me/v2/bot/user/all/richmenu -H "Authorization: Bearer <token>"
+```
