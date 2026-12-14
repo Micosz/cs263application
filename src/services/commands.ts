@@ -47,13 +47,21 @@ export const reviewInput = z.object({
   note: z.string().trim().max(500).optional().nullable(),
 });
 
-async function lockAsset(tx: DbOrTx, assetId: string) {
+export async function lockAsset(tx: DbOrTx, assetId: string) {
   const [a] = await tx.select().from(assets).where(eq(assets.id, assetId)).for("update");
   if (!a) throw Errors.notFound("ไม่พบครุภัณฑ์นี้");
   return a;
 }
 
-async function findPending(tx: DbOrTx, assetId: string) {
+export const disposedError = () =>
+  Errors.conflict("disposed", "ครุภัณฑ์ชิ้นนี้จำหน่ายออกแล้ว จึงย้าย ส่งต่อ หรือทบทวนไม่ได้");
+
+/** ครุภัณฑ์ที่จำหน่ายออกแล้วทำรายการต่อไม่ได้ (ดูรายละเอียดและประวัติได้อย่างเดียว) */
+export function assertNotDisposed(asset: { disposedAt: Date | null }) {
+  if (asset.disposedAt) throw disposedError();
+}
+
+export async function findPending(tx: DbOrTx, assetId: string) {
   const [p] = await tx
     .select()
     .from(transferRequests)
@@ -62,9 +70,21 @@ async function findPending(tx: DbOrTx, assetId: string) {
   return p;
 }
 
-async function roomInDepartment(tx: DbOrTx, user: User, roomId: number) {
-  const [room] = await tx.select().from(rooms).where(eq(rooms.id, roomId));
+/**
+ * ห้องปลายทางที่ใช้งานอยู่ (ล็อกแบบ share จนจบ transaction
+ * กันผู้ดูแลระบบปิดการใช้งานห้องพร้อมกับที่มีครุภัณฑ์กำลังย้ายเข้า)
+ */
+export async function lockActiveRoom(tx: DbOrTx, roomId: number) {
+  const [room] = await tx.select().from(rooms).where(eq(rooms.id, roomId)).for("share");
   if (!room) throw Errors.notFound("ไม่พบห้องนี้");
+  if (!room.active) {
+    throw Errors.conflict("room_inactive", `ห้อง ${room.code} ปิดการใช้งานแล้ว เลือกห้องอื่น`);
+  }
+  return room;
+}
+
+async function roomInDepartment(tx: DbOrTx, user: User, roomId: number) {
+  const room = await lockActiveRoom(tx, roomId);
   if (user.role !== "admin" && room.departmentId !== user.departmentId) {
     throw Errors.forbidden("เลือกได้เฉพาะห้องในสาขาของคุณ");
   }
@@ -93,6 +113,7 @@ export async function moveRoom(user: User, raw: unknown) {
     if (dup) return { duplicate: true, assetId: asset.id, roomId: dup.toRoomId };
 
     if (asset.custodianId !== user.id) throw notCustodian();
+    assertNotDisposed(asset);
     const room = await roomInDepartment(tx, user, input.toRoomId);
     if (room.id === asset.roomId) throw Errors.invalid("ครุภัณฑ์อยู่ห้องนี้อยู่แล้ว");
     if (await findPending(tx, asset.id)) throw pendingExists();
@@ -133,6 +154,7 @@ export async function createTransfer(user: User, raw: unknown) {
       if (dup) return { duplicate: true, request: dup };
 
       if (asset.custodianId !== user.id) throw notCustodian();
+      assertNotDisposed(asset);
       if (input.toUserId === user.id) throw Errors.invalid("เลือกผู้ดูแลคนใหม่ที่ไม่ใช่ตัวคุณเอง");
       const [toUser] = await tx.select().from(users).where(eq(users.id, input.toUserId));
       if (!toUser || !toUser.active) throw Errors.notFound("ไม่พบผู้รับคนนี้ในระบบ");
@@ -206,6 +228,7 @@ export async function acceptTransfer(user: User, requestId: string) {
     if (req.status !== "pending") throw answered();
 
     const asset = await lockAsset(tx, req.assetId);
+    assertNotDisposed(asset);
     if (asset.custodianId !== req.fromUserId) {
       throw Errors.conflict(
         "asset_changed",
@@ -213,6 +236,8 @@ export async function acceptTransfer(user: User, requestId: string) {
       );
     }
     const newRoomId = req.toRoomId ?? asset.roomId;
+    // ห้องที่ขอย้ายเข้าต้องยังใช้งานอยู่ (ปกติปิดห้องไม่ได้ระหว่างมีคำขอรอย้ายเข้า)
+    if (req.toRoomId) await lockActiveRoom(tx, req.toRoomId);
     const now = new Date();
     await tx
       .update(assets)
@@ -301,6 +326,7 @@ export async function saveReview(user: User, raw: unknown) {
   return getDb().transaction(async (tx) => {
     const asset = await lockAsset(tx, input.assetId);
     if (asset.custodianId !== user.id) throw notCustodian();
+    assertNotDisposed(asset);
     const now = new Date();
     const note = input.result === "broken" ? input.note || null : null;
     await tx

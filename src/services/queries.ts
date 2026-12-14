@@ -61,6 +61,9 @@ export async function getNextRound(now = new Date()) {
 
 /* ---------------------------- รายการครุภัณฑ์ ---------------------------- */
 
+/** ครุภัณฑ์ที่ยังใช้งานอยู่ (ไม่รวมชิ้นที่จำหน่ายออกแล้ว) — ใช้ในทุกรายการปกติ รวมถึงการนับ "ต้องทบทวน" */
+export const notDisposed = () => isNull(assets.disposedAt);
+
 function visibleTo(user: User): SQL | undefined {
   if (user.role === "admin") return undefined;
   return or(eq(rooms.departmentId, user.departmentId), eq(assets.custodianId, user.id));
@@ -81,7 +84,7 @@ export async function listVisibleAssets(user: User, f: AssetFilters = {}) {
   const db = getDb();
   const round = await getActiveRound();
   const roundId = round?.id ?? -1;
-  const conds: (SQL | undefined)[] = [visibleTo(user)];
+  const conds: (SQL | undefined)[] = [notDisposed(), visibleTo(user)];
   const q = f.q?.trim();
   if (q) {
     const p = `%${escapeLike(q)}%`;
@@ -130,14 +133,19 @@ export async function listAssetTypes() {
   return getDb().select().from(assetTypes).orderBy(asc(assetTypes.sort));
 }
 
-/** ห้องที่ผู้ใช้เลือกได้ (ห้องในสาขาตัวเอง) พร้อมจำนวนครุภัณฑ์ */
+/** ห้องที่ผู้ใช้เลือกได้ (ห้องที่ใช้งานอยู่ในสาขาตัวเอง) พร้อมจำนวนครุภัณฑ์ที่ยังไม่จำหน่าย */
 export async function listRoomsForUser(user: User) {
   const db = getDb();
   const rows = await db
     .select({ id: rooms.id, code: rooms.code, name: rooms.name, n: count(assets.id) })
     .from(rooms)
-    .leftJoin(assets, eq(assets.roomId, rooms.id))
-    .where(user.role === "admin" ? undefined : eq(rooms.departmentId, user.departmentId))
+    .leftJoin(assets, and(eq(assets.roomId, rooms.id), notDisposed()))
+    .where(
+      and(
+        eq(rooms.active, true),
+        user.role === "admin" ? undefined : eq(rooms.departmentId, user.departmentId),
+      ),
+    )
     .groupBy(rooms.id)
     .orderBy(asc(rooms.code));
   return rows;
@@ -162,7 +170,7 @@ export async function listMyAssets(user: User) {
     .from(assets)
     .innerJoin(rooms, eq(rooms.id, assets.roomId))
     .leftJoin(reviews, and(eq(reviews.assetId, assets.id), eq(reviews.roundId, round?.id ?? -1)))
-    .where(eq(assets.custodianId, user.id))
+    .where(and(eq(assets.custodianId, user.id), notDisposed()))
     .orderBy(asc(rooms.code), asc(assets.code));
   return { rows, round };
 }
@@ -202,11 +210,13 @@ export async function getAssetDetail(user: User, assetId: string) {
       room: rooms,
       custodian: custodianPerson,
       custodianLine: custodian.lineUserId,
+      disposedBy: { id: actor.id, fullName: actor.fullName },
     })
     .from(assets)
     .innerJoin(assetTypes, eq(assetTypes.key, assets.typeKey))
     .innerJoin(rooms, eq(rooms.id, assets.roomId))
     .innerJoin(custodian, eq(custodian.id, assets.custodianId))
+    .leftJoin(actor, eq(actor.id, assets.disposedBy))
     .where(eq(assets.id, assetId));
   if (!a) throw Errors.notFound("ไม่พบครุภัณฑ์นี้");
   if (!canViewAsset(user, { custodianId: a.asset.custodianId, roomDepartmentId: a.room.departmentId })) {
@@ -248,7 +258,8 @@ export async function getAssetDetail(user: User, assetId: string) {
 
   return {
     ...a,
-    canManage: a.asset.custodianId === user.id,
+    // ชิ้นที่จำหน่ายออกแล้วดูได้อย่างเดียว
+    canManage: a.asset.custodianId === user.id && !a.asset.disposedAt,
     pending,
     lastReview: lastReview ?? null,
     roundReview,
@@ -287,7 +298,13 @@ export type HistoryRow = Awaited<ReturnType<typeof getAssetHistory>>[number];
 
 export const MY_HISTORY_KINDS = {
   review: ["reviewed"],
-  transfer: ["transfer_requested", "transfer_accepted", "transfer_rejected", "transfer_cancelled"],
+  transfer: [
+    "transfer_requested",
+    "transfer_accepted",
+    "transfer_rejected",
+    "transfer_cancelled",
+    "custodian_changed",
+  ],
   move: ["room_moved"],
 } as const;
 export type MyHistoryFilter = keyof typeof MY_HISTORY_KINDS;

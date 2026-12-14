@@ -437,3 +437,44 @@ select.input { appearance: none; padding-right: 40px; background: var(--surface)
   .desk-only { display: none !important; }
 }
 .asset-meta .cell-who::before { content: " "; }
+
+/* ---------- หน้าแอดมิน: ห้อง ประเภท และครุภัณฑ์ ---------- */
+.tag.ok { background: #e8f3ea; color: var(--green); }
+.tag.info { background: #e6f1f6; color: var(--blue); }
+.saved-msg { margin: 0 4px; font-weight: 600; display: flex; gap: 6px; align-items: center; }
+.filter-row { padding: 10px 16px 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.pill[aria-pressed="true"] select { color: #fff; }
+.pill[aria-pressed="true"] option { color: var(--ink); }
+.input.mono-input, .textarea.mono-input { font-family: var(--mono); font-size: 15px; }
+.room-row .room-badge { overflow: hidden; font-size: 13px; }
+.room-row .room-count { flex-shrink: 0; }
+.type-row { width: 100%; border: 0; border-bottom: 1px solid var(--line-soft); background: #fff; text-align: left; }
+.type-row:hover { background: #fafafb; }
+.admin-asset-meta .cell-dept, .admin-asset-meta .avatar { display: none; }
+.admin-asset-meta .cell-who::before { content: " "; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.admin-actions .btn { flex: 1 1 calc(50% - 5px); }
+.import-row { align-items: flex-start; }
+.import-row.has-error { background: #fff8f9; }
+.import-line {
+  flex-shrink: 0; min-width: 32px; height: 24px; padding: 0 6px; border-radius: 6px; background: var(--bg);
+  font-family: var(--mono); font-size: 12px; display: flex; align-items: center; justify-content: center; color: var(--muted);
+}
+.import-error { font-size: 13.5px; font-weight: 600; color: var(--red); }
+
+@media (min-width: 1024px) {
+  .table-head.room-cols { grid-template-columns: 48px minmax(0, 1fr) 120px 130px 18px; }
+  .room-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) 120px 130px 18px; }
+  .room-row .room-count { font-size: 14.5px; color: var(--ink); }
+
+  .table-head.admin-asset-cols { grid-template-columns: 52px minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.2fr) 150px; }
+  .admin-asset-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) 150px; }
+  .admin-asset-row .admin-asset-main { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; align-items: center; }
+  .admin-asset-row .admin-asset-meta { display: contents; font-size: 14.5px; color: var(--ink); }
+  .admin-asset-meta .cell-room { display: flex; flex-direction: column; min-width: 0; }
+  .admin-asset-meta .cell-dept { display: block; font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .admin-asset-meta .cell-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .admin-asset-meta .cell-who::before { content: none; }
+  .admin-asset-meta .avatar { display: inline-flex; }
+  .admin-asset-status { display: flex; justify-content: flex-start; }
+}

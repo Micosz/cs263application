@@ -89,6 +89,8 @@ async function main() {
       { code: "401", name: "ห้องเรียน", departmentId: cs.id },
       { code: "405", name: "ห้องปฏิบัติการคอมพิวเตอร์", departmentId: cs.id },
       { code: "M101", name: "ห้องพักอาจารย์", departmentId: math.id },
+      // ห้องที่ปิดการใช้งานแล้ว (เหลือแต่ครุภัณฑ์ที่จำหน่ายออก) เลือกเป็นห้องปลายทางไม่ได้
+      { code: "219", name: "ห้องเก็บของเดิม", departmentId: cs.id, active: false },
     ])
     .returning();
   const R = Object.fromEntries(roomRows.map((r) => [r.code, r.id])) as Record<string, number>;
@@ -144,6 +146,33 @@ async function main() {
       { name: "รอบ 1/2570", startsAt: d("2027-02-01T00:00:00"), endsAt: d("2027-02-28T23:59:59") },
     ])
     .returning();
+
+  // ครุภัณฑ์ที่จำหน่ายออกแล้ว: ไม่อยู่ในรายการปกติ แต่เปิดหน้ารายละเอียด/ประวัติได้
+  const [disposed] = await db
+    .insert(assets)
+    .values({
+      code: "6130-007-0005/58",
+      name: "เครื่องสำรองไฟ APC 650VA",
+      typeKey: "ups",
+      roomId: R["219"],
+      custodianId: U["somsak.m"],
+      createdAt: d("2026-01-10T09:00:00"),
+      disposedAt: d("2026-08-14T15:30:00"),
+      disposedReason: "แบตเตอรี่เสื่อม ซ่อมไม่คุ้ม จำหน่ายตามมติคณะกรรมการ",
+      disposedBy: U["kanda.w"],
+    })
+    .returning();
+  await db.insert(assetEvents).values([
+    {
+      assetId: disposed.id, kind: "created", actorId: U["kanda.w"], toRoomId: R["219"], toUserId: U["somsak.m"],
+      createdAt: d("2026-01-10T09:00:00"),
+    },
+    {
+      assetId: disposed.id, kind: "disposed", actorId: U["kanda.w"], fromRoomId: R["219"], fromUserId: U["somsak.m"],
+      reason: "แบตเตอรี่เสื่อม ซ่อมไม่คุ้ม จำหน่ายตามมติคณะกรรมการ", idempotencyKey: `dispose:${disposed.id}`,
+      createdAt: d("2026-08-14T15:30:00"),
+    },
+  ]);
 
   // ผลทบทวนรอบที่แล้ว (ทุกชิ้นของ A เจอและใช้งานได้ 20 ก.ค.)
   const prev = list.filter((x) => x[4] === "aree.s" && x[3] !== "304");

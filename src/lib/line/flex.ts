@@ -1,4 +1,5 @@
 import { fmtDateTime, fmtNumber } from "@/lib/format";
+import { typeImagePath } from "@/lib/type-images";
 import type { LineMessage } from "./messaging";
 
 /** ข้อมูลที่ข้อความแจ้งเตือนใช้ (ดึงจากคำขอในฐานข้อมูล) */
@@ -38,12 +39,15 @@ function row(label: string, value: string) {
   };
 }
 
-/** รูปประเภทครุภัณฑ์ (LINE รับเฉพาะ HTTPS + PNG/JPEG จึงใส่เมื่อเว็บอยู่บน HTTPS เท่านั้น) */
+/**
+ * รูปประเภทครุภัณฑ์ (LINE รับเฉพาะ HTTPS + PNG/JPEG จึงใส่เมื่อเว็บอยู่บน HTTPS เท่านั้น)
+ * ประเภทที่ยังไม่มีรูปของตัวเอง (เพิ่มจากหน้าแอดมิน) ใช้รูปกล่องทั่วไปแทน กันรูปเสียในแชท
+ */
 function hero(baseUrl: string, type: string) {
   if (!baseUrl.startsWith("https://")) return undefined;
   return {
     type: "image",
-    url: `${baseUrl}/types/${type}.png`,
+    url: `${baseUrl}${typeImagePath(type, "png")}`,
     size: "full",
     aspectRatio: "20:9",
     aspectMode: "fit",

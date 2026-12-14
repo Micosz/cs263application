@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, lt, ne, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNull, lt, ne, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, type DbOrTx } from "@/db";
 import {
@@ -29,10 +29,10 @@ import { assertAdmin } from "./permissions";
 /**
  * เงื่อนไขเดียวของทั้งระบบว่าครุภัณฑ์ชิ้นไหน "ต้องทบทวน" (ใช้กับตาราง assets)
  * ใช้นับความคืบหน้าของรอบและเลือกผู้รับแจ้งเตือนรอบทบทวน
- * ตอนนี้นับทุกชิ้น เมื่อมีการจำหน่ายครุภัณฑ์ (disposed_at) ให้แก้ที่นี่ที่เดียว เป็น isNull(assets.disposedAt)
+ * นับเฉพาะชิ้นที่ยังไม่จำหน่ายออก (disposed_at เป็น null) ตรงกับ notDisposed() ใน queries.ts ที่ใช้กับรายการของผู้ใช้
  */
 export function reviewableAssets(): SQL {
-  return sql`true`;
+  return isNull(assets.disposedAt);
 }
 
 export type RoundStatus = "upcoming" | "current" | "past";

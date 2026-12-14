@@ -5,6 +5,8 @@ import { Icon, type IconName } from "@/components/Icon";
 import { requireAdmin } from "@/lib/auth";
 import { fmtDate } from "@/lib/format";
 import { countUsersForAdmin } from "@/services/admin";
+import { countAssetsForAdmin } from "@/services/admin-assets";
+import { countRoomsForAdmin, listAssetTypesForAdmin } from "@/services/admin-rooms";
 import { listAdminLog } from "@/services/audit";
 import { listRoundsForAdmin } from "@/services/rounds";
 
@@ -14,10 +16,13 @@ export const metadata = { title: "ผู้ดูแลระบบ" };
 export default async function AdminHomePage() {
   // ตรวจสิทธิ์ทุกหน้า (layout ไม่ได้ render ใหม่ทุกครั้งที่เปลี่ยนหน้า)
   const admin = await requireAdmin();
-  const [counts, log, rounds] = await Promise.all([
+  const [counts, log, rounds, roomCounts, assetCounts, types] = await Promise.all([
     countUsersForAdmin(admin),
     listAdminLog(admin, { limit: 30 }),
     listRoundsForAdmin(admin),
+    countRoomsForAdmin(admin),
+    countAssetsForAdmin(admin),
+    listAssetTypesForAdmin(admin),
   ]);
   const current = rounds.rounds.find((r) => r.status === "current");
   const next = rounds.rounds.filter((r) => r.status === "upcoming").at(-1);
@@ -39,6 +44,24 @@ export default async function AdminHomePage() {
         : next
           ? `ไม่มีรอบที่เปิดอยู่ รอบถัดไป ${next.name} เริ่ม ${fmtDate(next.startsAt)}`
           : "ไม่มีรอบที่เปิดอยู่ และยังไม่ได้ตั้งรอบถัดไป",
+    },
+    {
+      href: "/admin/assets",
+      icon: "box",
+      title: "ครุภัณฑ์",
+      sub: `ใช้งานอยู่ ${assetCounts.active} รายการ, จำหน่ายแล้ว ${assetCounts.disposed} รายการ`,
+    },
+    {
+      href: "/admin/rooms",
+      icon: "pin",
+      title: "ห้อง",
+      sub: `ใช้งานอยู่ ${roomCounts.active} ห้อง${roomCounts.inactive ? `, ปิดการใช้งาน ${roomCounts.inactive} ห้อง` : ""}`,
+    },
+    {
+      href: "/admin/asset-types",
+      icon: "tag",
+      title: "ประเภทครุภัณฑ์",
+      sub: `${types.length} ประเภท`,
     },
   ];
 
