@@ -29,6 +29,18 @@ export default async function ManagePage({
       </>
     );
   }
+  if (d.asset.disposedAt) {
+    return (
+      <>
+        <TopBar title="ย้าย / ส่งต่อ" back={`/assets/${id}`} />
+        <StateCard
+          title="จำหน่ายออกแล้ว"
+          message="ครุภัณฑ์ชิ้นนี้จำหน่ายออกแล้ว จึงย้ายห้องหรือส่งต่อไม่ได้ ดูรายละเอียดและประวัติได้ที่หน้าครุภัณฑ์"
+          action={{ href: `/assets/${id}`, label: "กลับไปหน้าครุภัณฑ์" }}
+        />
+      </>
+    );
+  }
   if (!d.canManage) {
     return (
       <>

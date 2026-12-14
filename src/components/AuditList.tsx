@@ -6,6 +6,9 @@ import { adminActionLabel, type AdminLogRow } from "@/services/audit";
 const TARGET_HREF: Record<string, (id: string) => string> = {
   user: (id) => `/admin/users/${id}`,
   review_round: (id) => `/admin/rounds/${id}`,
+  room: (id) => `/admin/rooms/${id}`,
+  asset: (id) => `/admin/assets/${id}`,
+  asset_type: () => "/admin/asset-types",
 };
 
 const FIELD_LABELS: Record<string, string> = {
@@ -18,6 +21,12 @@ const FIELD_LABELS: Record<string, string> = {
   startsAt: "เริ่ม",
   endsAt: "ปิดรอบ",
 };
+/** ชื่อช่องที่ซ้ำกันระหว่างชนิด (เช่น code, name) แยกตามชนิดของสิ่งที่ถูกแก้ */
+const TYPE_FIELD_LABELS: Record<string, Record<string, string>> = {
+  room: { code: "เลขห้อง", name: "ชื่อห้อง" },
+  asset: { code: "เลขครุภัณฑ์", name: "ชื่อ", typeKey: "ประเภท" },
+  asset_type: { label: "ชื่อประเภท", sort: "ลำดับ" },
+};
 const ROLE_TEXT: Record<string, string> = { staff: "บุคลากร", admin: "ผู้ดูแลระบบ" };
 
 /** สรุปรายละเอียดที่อ่านได้จาก details (รูปแบบที่ src/services/admin.ts บันทึก) */
@@ -26,12 +35,25 @@ function describeDetails(row: AdminLogRow): string | null {
   const parts: string[] = [];
   if (d.changes && typeof d.changes === "object") {
     for (const [k, v] of Object.entries(d.changes as Record<string, { from: unknown; to: unknown }>)) {
-      const label = FIELD_LABELS[k] ?? k;
-      parts.push(k === "departmentId" || !v ? `เปลี่ยน${label}` : `${label}: ${String(v.from || "-")} → ${String(v.to || "-")}`);
+      const label = TYPE_FIELD_LABELS[row.targetType]?.[k] ?? FIELD_LABELS[k] ?? k;
+      parts.push(
+        k === "departmentId" || !v ? `เปลี่ยน${label}` : `${label}: ${String(v.from ?? "-") || "-"} → ${String(v.to ?? "-") || "-"}`,
+      );
     }
   }
   if (row.action === "user.role" && typeof d.from === "string" && typeof d.to === "string") {
     parts.push(`${ROLE_TEXT[d.from] ?? d.from} → ${ROLE_TEXT[d.to] ?? d.to}`);
+  }
+  if ((row.action === "asset.move" || row.action === "asset.reassign") && typeof d.from === "string" && typeof d.to === "string") {
+    parts.push(`${row.action === "asset.move" ? "ห้อง " : ""}${d.from} → ${d.to}`);
+  }
+  if (row.action === "asset.create" && typeof d.room === "string" && typeof d.custodian === "string") {
+    parts.push(`ห้อง ${d.room}, ผู้ดูแล ${d.custodian}`);
+  }
+  if (typeof d.reason === "string") parts.push(`เหตุผล: ${d.reason}`);
+  if (row.action === "asset.import" && Array.isArray(d.codes)) {
+    const total = typeof d.count === "number" ? d.count : d.codes.length;
+    parts.push(`${d.codes.slice(0, 5).join(", ")}${total > 5 ? ` และอีก ${total - 5} รายการ` : ""}`);
   }
   if (typeof d.lineDisplayName === "string") parts.push(`LINE เดิม: ${d.lineDisplayName}`);
   if (typeof d.sessionsEnded === "number" && d.sessionsEnded > 0) {

@@ -13,6 +13,7 @@ import { AppError } from "@/lib/errors";
 import { appLink } from "@/lib/line/config";
 import { reviewRoundOpenedMessage, reviewRoundReminderMessage } from "@/lib/line/flex";
 import { startSession } from "@/lib/session";
+import { disposeAsset } from "@/services/admin-assets";
 import { saveReview } from "@/services/commands";
 import { getActiveRound } from "@/services/queries";
 import {
@@ -325,6 +326,26 @@ describe("ความคืบหน้าของรอบ", () => {
     const list = await listRoundsForAdmin(K);
     expect(list.total).toBe(3);
     expect(list.rounds[0]).toMatchObject({ id: round.id, reviewed: 2, status: "current" });
+  });
+
+  it("ครุภัณฑ์ที่จำหน่ายออกแล้วไม่นับในความคืบหน้าและไม่ทำให้ผู้รับผิดชอบเป็นผู้รับแจ้งเตือน", async () => {
+    await saveReview(f.A, { assetId: f.laptop.id, result: "ok" });
+    await disposeAsset(K, f.laptop.id, { reason: "ชำรุดเกินซ่อม" });
+    await disposeAsset(K, f.mathAsset.id, { reason: "ชำรุดเกินซ่อม" });
+
+    const p = await getRoundProgress(K, round.id);
+    expect(p.overall).toMatchObject({ total: 1, reviewed: 0 });
+    expect(p.byCustodian.map((c) => [c.username, c.total, c.reviewed])).toEqual([["a", 1, 0]]);
+    expect(p.byRoom.map((r) => [r.code, r.total, r.reviewed])).toEqual([["101", 1, 0]]);
+
+    const list = await listRoundsForAdmin(K);
+    expect(list.total).toBe(1);
+    expect(list.rounds[0]).toMatchObject({ id: round.id, reviewed: 0 });
+
+    const opened = await roundRecipients(round.id, "review_round_opened");
+    expect(opened.map((r) => [r.id, r.total, r.remaining])).toEqual([[f.A.id, 1, 1]]);
+    const reminder = await roundRecipients(round.id, "review_round_reminder");
+    expect(reminder.map((r) => r.id)).toEqual([f.A.id]);
   });
 });
 

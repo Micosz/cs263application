@@ -22,6 +22,20 @@ export const ADMIN_ACTION_LABELS = {
   "round.delete": "ลบรอบทบทวน",
   "round.notify_open": "ส่งแจ้งเตือนเปิดรอบทบทวน",
   "round.notify_reminder": "ส่งแจ้งเตือนก่อนปิดรอบทบทวน",
+  "room.create": "เพิ่มห้อง",
+  "room.update": "แก้ไขข้อมูลห้อง",
+  "room.deactivate": "ปิดการใช้งานห้อง",
+  "room.reactivate": "เปิดการใช้งานห้อง",
+  "asset_type.create": "เพิ่มประเภทครุภัณฑ์",
+  "asset_type.update": "แก้ไขประเภทครุภัณฑ์",
+  "asset_type.delete": "ลบประเภทครุภัณฑ์",
+  "asset.create": "เพิ่มครุภัณฑ์",
+  "asset.update": "แก้ไขข้อมูลครุภัณฑ์",
+  "asset.move": "ย้ายห้องครุภัณฑ์",
+  "asset.reassign": "เปลี่ยนผู้รับผิดชอบครุภัณฑ์",
+  "asset.cancel_transfer": "ยกเลิกคำขอส่งต่อของครุภัณฑ์",
+  "asset.dispose": "จำหน่ายครุภัณฑ์ออก",
+  "asset.import": "นำเข้าครุภัณฑ์จากไฟล์ CSV",
 } as const satisfies Record<string, string>;
 
 export type AdminAction = keyof typeof ADMIN_ACTION_LABELS;
@@ -65,16 +79,16 @@ export const userLabel = (u: Pick<User, "fullName" | "username">) => `${u.fullNa
 
 const actorUser = alias(users, "audit_actor");
 
-/** บันทึกล่าสุด (เฉพาะผู้ดูแลระบบ) กรองตามสิ่งที่ถูกแก้ได้ */
+/** บันทึกล่าสุด (เฉพาะผู้ดูแลระบบ) กรองตามสิ่งที่ถูกแก้ได้ (ไม่ใส่ id = ทุกรายการของชนิดนั้น) */
 export async function listAdminLog(
   admin: User,
-  opts: { limit?: number; target?: { type: string; id: string | number } } = {},
+  opts: { limit?: number; target?: { type: string; id?: string | number } } = {},
 ) {
   assertAdmin(admin);
   const where = opts.target
     ? and(
         eq(adminAuditLog.targetType, opts.target.type),
-        eq(adminAuditLog.targetId, String(opts.target.id)),
+        opts.target.id === undefined ? undefined : eq(adminAuditLog.targetId, String(opts.target.id)),
       )
     : undefined;
   return getDb()

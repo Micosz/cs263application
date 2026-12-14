@@ -38,10 +38,11 @@ export default async function AssetDetailPage({
 
   const { asset, room, custodian } = d;
   const isMe = custodian.id === user.id;
+  const disposed = !!asset.disposedAt;
   const showAll = sp.all === "1";
   const history = d.history.map((h) => ({ ...h, ...describeEvent(h, user.id) }));
 
-  const actions = d.canManage ? (
+  const actions = d.canManage && !disposed ? (
     <>
       <Link href={`/assets/${asset.id}/manage`} className="btn secondary">
         <Icon name="swap" size={19} />
@@ -86,7 +87,12 @@ export default async function AssetDetailPage({
                   {asset.code}
                 </span>
                 <h2 style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.3, overflowWrap: "anywhere" }}>{asset.name}</h2>
-                {d.round ? (
+                {disposed ? (
+                  <span className="tone-err" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 14.5, fontWeight: 700 }}>
+                    <Icon name="warning" size={18} stroke={2.2} />
+                    จำหน่ายออกแล้ว {fmtDate(asset.disposedAt!)}
+                  </span>
+                ) : d.round ? (
                   d.roundReview ? (
                     <span className="tone-ok" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 14.5, fontWeight: 600 }}>
                       <Icon name="check" size={18} stroke={2.4} />
@@ -101,6 +107,18 @@ export default async function AssetDetailPage({
                 ) : null}
               </div>
             </div>
+
+            {disposed ? (
+              <div className="alert err" role="status">
+                <Icon name="warning" size={19} color="#C3002F" />
+                <span>
+                  <strong>จำหน่ายออกแล้ว</strong>
+                  ไม่อยู่ในรายการครุภัณฑ์และการทบทวนแล้ว ย้ายหรือส่งต่อไม่ได้ ข้อมูลด้านล่างเป็นค่า ณ วันที่จำหน่าย
+                  {asset.disposedReason ? ` เหตุผล: ${asset.disposedReason}` : ""}
+                  {d.disposedBy?.fullName ? ` (โดย${d.disposedBy.fullName})` : ""}
+                </span>
+              </div>
+            ) : null}
 
             {d.pending ? (
               <Link href={`/requests/${d.pending.id}`} className="alert" style={{ textDecoration: "none", color: "inherit" }}>
@@ -145,6 +163,11 @@ export default async function AssetDetailPage({
               </div>
             </div>
             {actions ? <div className="desk-only" style={{ margin: "16px", display: "flex", gap: 10 }}>{actions}</div> : null}
+            {user.role === "admin" ? (
+              <Link href={`/admin/assets/${asset.id}`} className="btn secondary sm" style={{ margin: "12px 16px 0", width: "calc(100% - 32px)" }}>
+                <Icon name="wrench" size={18} /> จัดการในหน้าผู้ดูแลระบบ
+              </Link>
+            ) : null}
           </div>
 
           <section>

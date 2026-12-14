@@ -16,6 +16,11 @@ export function describeEvent(e: HistoryRow, viewerId: string): { text: string; 
   const join = (...xs: (string | undefined)[]) => xs.filter(Boolean).join(" · ");
 
   switch (e.kind) {
+    case "created":
+      return {
+        text: `เพิ่มเข้าระบบ${e.toRoom ? ` ที่ห้อง ${e.toRoom}` : ""}${e.toUser?.id ? ` ผู้ดูแล${who(e.toUser)}` : ""}`,
+        sub: join(by, e.reason ?? undefined),
+      };
     case "room_moved":
       return { text: `ย้ายจากห้อง ${e.fromRoom} มาห้อง ${e.toRoom}`, sub: join(by, reason) };
     case "transfer_requested":
@@ -38,6 +43,13 @@ export function describeEvent(e: HistoryRow, viewerId: string): { text: string; 
         text: REVIEW_TEXT[e.reviewResult ?? "ok"],
         sub: join(e.toRoom ? `ห้อง ${e.toRoom}` : undefined, by, e.reason ? `อาการ: ${e.reason}` : undefined),
       };
+    case "custodian_changed":
+      return {
+        text: `เปลี่ยนผู้ดูแลจาก${who(e.fromUser)}เป็น${who(e.toUser)}`,
+        sub: join(by, reason),
+      };
+    case "disposed":
+      return { text: "จำหน่ายออกแล้ว", sub: join(by, reason) };
     default:
       return { text: e.kind };
   }

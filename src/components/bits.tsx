@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { initialOf } from "@/lib/format";
+import { typeImagePath } from "@/lib/type-images";
 import { Icon } from "./Icon";
 
 export function Avatar({
@@ -27,8 +28,7 @@ export function Avatar({
   );
 }
 
-const TYPES = new Set(["laptop", "monitor", "chair", "desktop", "projector", "printer", "ups"]);
-export const typeImg = (type: string) => `/types/${TYPES.has(type) ? type : "desktop"}.svg`;
+export const typeImg = (type: string) => typeImagePath(type, "svg");
 
 export function Thumb({
   type,

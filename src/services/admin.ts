@@ -116,7 +116,7 @@ function adminUserSelect() {
       /** มีรหัสเชื่อมบัญชีที่ยังใช้ได้ค้างอยู่ (ไม่คืน hash) */
       codePending: sql<boolean>`coalesce(${users.linkCodeHash} is not null and ${users.linkCodeExpiresAt} > now() and ${users.linkFailedAttempts} < ${MAX_LINK_ATTEMPTS}, false)`,
       linkCodeExpiresAt: users.linkCodeExpiresAt,
-      assetCount: sql<number>`(select count(*)::int from assets where assets.custodian_id = ${users.id})`,
+      assetCount: sql<number>`(select count(*)::int from assets where assets.custodian_id = ${users.id} and assets.disposed_at is null)`,
       createdAt: users.createdAt,
     })
     .from(users)

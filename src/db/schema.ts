@@ -59,6 +59,11 @@ export const rooms = pgTable(
     departmentId: integer("department_id")
       .notNull()
       .references(() => departments.id),
+    /**
+     * false = ปิดการใช้งาน (แทนการลบ เพราะประวัติอ้างถึงห้องนี้) เลือกเป็นห้องปลายทางไม่ได้
+     * ปิดได้เมื่อไม่มีครุภัณฑ์ที่ยังไม่จำหน่ายอยู่ในห้อง และไม่มีคำขอที่รอย้ายเข้าห้องนี้
+     */
+    active: boolean("active").notNull().default(true),
   },
   (t) => [uniqueIndex("rooms_department_code_uq").on(t.departmentId, t.code)],
 );
@@ -86,6 +91,13 @@ export const assets = pgTable(
     custodianId: uuid("custodian_id")
       .notNull()
       .references(() => users.id),
+    /**
+     * จำหน่ายออกแล้ว (ไม่ลบ เพื่อให้ประวัติยังอยู่) — ไม่แสดงในรายการปกติ ย้าย/ส่งต่อ/ทบทวนไม่ได้
+     * ห้องและผู้รับผิดชอบคงค่า ณ วันที่จำหน่ายไว้
+     */
+    disposedAt: timestamp("disposed_at", { withTimezone: true }),
+    disposedReason: text("disposed_reason"),
+    disposedBy: uuid("disposed_by").references(() => users.id),
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
@@ -147,12 +159,18 @@ export const transferRequests = pgTable(
 );
 
 export const EVENT_KINDS = [
+  /** ผู้ดูแลระบบเพิ่มเข้าระบบ (จากหน้าแอดมินหรือนำเข้า CSV) */
+  "created",
   "room_moved",
   "transfer_requested",
   "transfer_accepted",
   "transfer_rejected",
   "transfer_cancelled",
   "reviewed",
+  /** ผู้ดูแลระบบเปลี่ยนผู้รับผิดชอบโดยตรง (ไม่ผ่านคำขอส่งต่อ) */
+  "custodian_changed",
+  /** ผู้ดูแลระบบจำหน่ายออก */
+  "disposed",
 ] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];
 
@@ -333,6 +351,7 @@ export const adminAuditLog = pgTable(
 export type User = typeof users.$inferSelect;
 export type Asset = typeof assets.$inferSelect;
 export type Room = typeof rooms.$inferSelect;
+export type AssetType = typeof assetTypes.$inferSelect;
 export type TransferRequest = typeof transferRequests.$inferSelect;
 export type AdminAuditLog = typeof adminAuditLog.$inferSelect;
 export type ReviewRound = typeof reviewRounds.$inferSelect;
