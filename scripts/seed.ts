@@ -23,7 +23,7 @@ const d = (s: string) => new Date(`${s}+07:00`);
 
 async function main() {
   const db = getDb();
-  await db.execute(sql`TRUNCATE notifications, sessions, asset_events, reviews, review_rounds,
+  await db.execute(sql`TRUNCATE admin_audit_log, notifications, sessions, asset_events, reviews, review_rounds,
     transfer_requests, assets, asset_types, rooms, users, departments RESTART IDENTITY CASCADE`);
 
   const [cs, math] = await db

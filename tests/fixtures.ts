@@ -15,7 +15,7 @@ export type Fixture = Awaited<ReturnType<typeof resetFixture>>;
 /** ข้อมูลทดสอบขนาดเล็ก: A และ B อยู่สาขาเดียวกัน, M อยู่อีกสาขา */
 export async function resetFixture() {
   const db = getDb();
-  await db.execute(sql`TRUNCATE notifications, sessions, asset_events, reviews, review_rounds,
+  await db.execute(sql`TRUNCATE admin_audit_log, notifications, sessions, asset_events, reviews, review_rounds,
     transfer_requests, assets, asset_types, rooms, users, departments RESTART IDENTITY CASCADE`);
   const [cs, math] = await db.insert(departments).values([{ name: "CS" }, { name: "Math" }]).returning();
   const [A, B, C, M] = await db

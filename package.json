@@ -15,6 +15,7 @@
     "db:seed": "tsx scripts/seed.ts",
     "db:reset": "npm run db:migrate && npm run db:seed",
     "link-code": "tsx scripts/link-code.ts",
+    "make-admin": "tsx scripts/make-admin.ts",
     "icons:png": "node scripts/icons-png.mjs",
     "line:rich-menu": "tsx scripts/rich-menu.ts",
     "line:rich-menu:image": "tsx scripts/rich-menu/render-image.ts"

@@ -1,8 +1,9 @@
 import "server-only";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import type { User } from "@/db/schema";
+import { isAdmin } from "@/services/permissions";
 import { Errors } from "./errors";
 import { readSessionUser } from "./session";
 
@@ -23,6 +24,23 @@ export async function requireUser(): Promise<User> {
 export async function requireApiUser(): Promise<User> {
   const user = await getCurrentUser();
   if (!user) throw Errors.unauthenticated();
+  return user;
+}
+
+/**
+ * ใช้ในหน้าแอดมิน (/admin/**) ทุกหน้า: ยังไม่ล็อกอิน → หน้าเข้าสู่ระบบ, ไม่ใช่ผู้ดูแลระบบ → 404
+ * (ตอบ 404 แทน 403 เพื่อไม่บอกว่ามีหน้านี้อยู่ และไม่ render ข้อมูลแอดมินใด ๆ)
+ */
+export async function requireAdmin(): Promise<User> {
+  const user = await requireUser();
+  if (!isAdmin(user)) notFound();
+  return user;
+}
+
+/** ใช้ใน Route Handler ของแอดมิน (/api/admin/**): 401 ถ้ายังไม่ล็อกอิน, 403 ถ้าไม่ใช่ผู้ดูแลระบบ */
+export async function requireApiAdmin(): Promise<User> {
+  const user = await requireApiUser();
+  if (!isAdmin(user)) throw Errors.forbidden("เฉพาะผู้ดูแลระบบเท่านั้น");
   return user;
 }
 

@@ -19,6 +19,7 @@ function activeTab(path: string) {
   if (path.startsWith("/assets")) return "all";
   if (path.startsWith("/requests")) return "requests";
   if (path.startsWith("/account")) return "account";
+  if (path.startsWith("/admin")) return "admin";
   return "";
 }
 
@@ -44,13 +45,15 @@ export function BottomNav({ badge }: { badge: number }) {
   );
 }
 
-/** เมนูด้านข้างบนคอม: รายการเดียวกับเมนูล่าง */
+/** เมนูด้านข้างบนคอม: รายการเดียวกับเมนูล่าง (+ เมนูผู้ดูแลระบบเฉพาะ role=admin) */
 export function SideNav({
   badge,
   user,
+  isAdmin = false,
 }: {
   badge: number;
   user: { fullName: string; position: string; avatarBg: string; avatarFg: string };
+  isAdmin?: boolean;
 }) {
   const active = activeTab(usePathname());
   return (
@@ -75,6 +78,12 @@ export function SideNav({
             ) : null}
           </Link>
         ))}
+        {isAdmin ? (
+          <Link href="/admin" className="side-admin" aria-current={active === "admin" ? "page" : undefined}>
+            <Icon name="wrench" size={22} stroke={1.9} />
+            ผู้ดูแลระบบ
+          </Link>
+        ) : null}
       </nav>
       <div className="side-user">
         <Avatar person={user} size={36} />

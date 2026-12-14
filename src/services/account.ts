@@ -1,11 +1,36 @@
+import { randomInt } from "node:crypto";
 import { and, eq, ne } from "drizzle-orm";
 import { z } from "zod";
-import { getDb } from "@/db";
+import { getDb, type DbOrTx } from "@/db";
 import { users, type User } from "@/db/schema";
 import { sha256 } from "@/lib/crypto";
 import { AppError, Errors } from "@/lib/errors";
 
 export const normalizeLinkCode = (code: string) => code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+const LINK_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // ไม่มี 0/O/1/I ที่อ่านสับสน
+export const LINK_CODE_DAYS = 7;
+
+/**
+ * ออกรหัสเชื่อมบัญชี LINE แบบใช้ครั้งเดียวให้ผู้ใช้ (อายุ 7 วัน) — ใช้ร่วมกันทั้งหน้าแอดมินและ npm run link-code
+ * เก็บเฉพาะ SHA-256 ของรหัส รหัสจริงคืนให้ผู้เรียกแสดงครั้งเดียวเท่านั้น (ห้ามบันทึกลง log)
+ * รหัสใหม่แทนรหัสเดิมทันที และล้างจำนวนครั้งที่กรอกผิด
+ */
+export async function writeLinkCode(tx: DbOrTx, userId: string) {
+  const raw = Array.from({ length: 8 }, () => LINK_CODE_ALPHABET[randomInt(LINK_CODE_ALPHABET.length)]).join("");
+  const expiresAt = new Date(Date.now() + LINK_CODE_DAYS * 86400_000);
+  const rows = await tx
+    .update(users)
+    .set({
+      linkCodeHash: sha256(normalizeLinkCode(raw)),
+      linkCodeExpiresAt: expiresAt,
+      linkFailedAttempts: 0,
+    })
+    .where(eq(users.id, userId))
+    .returning({ id: users.id });
+  if (!rows.length) throw Errors.notFound("ไม่พบผู้ใช้นี้");
+  return { code: `${raw.slice(0, 4)}-${raw.slice(4)}`, expiresAt };
+}
 
 export const linkInput = z.object({
   username: z.string().trim().min(1, "กรอกชื่อผู้ใช้ TU").max(64),

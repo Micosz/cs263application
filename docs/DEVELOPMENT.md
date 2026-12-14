@@ -47,7 +47,8 @@ npm run dev
 | `npm run db:migrate` | สร้าง/อัปเดตตารางตาม `drizzle/*.sql` (ใช้ `DATABASE_URL`) |
 | `npm run db:seed` | **ล้าง**แล้วใส่ข้อมูลตัวอย่างใหม่ (ปฏิเสธถ้า `DATABASE_URL` ไม่ใช่ localhost เว้นแต่ใส่ `SEED_CONFIRM=yes`) |
 | `npm run db:generate` | สร้างไฟล์ migration ใหม่หลังแก้ `src/db/schema.ts` |
-| `npm run link-code -- <username>` | ออกรหัสเชื่อมบัญชี LINE แบบใช้ครั้งเดียว (อายุ 7 วัน) |
+| `npm run make-admin -- <username>` | ตั้งผู้ดูแลระบบคนแรก (bootstrap): ตั้งผู้ใช้ที่มีอยู่เป็น admin หรือสร้างใหม่ด้วย `--name "ชื่อ-นามสกุล"` (ดูตัวเลือกในหัวไฟล์ `scripts/make-admin.ts`) |
+| `npm run link-code -- <username>` | ออกรหัสเชื่อมบัญชี LINE แบบใช้ครั้งเดียว (อายุ 7 วัน) ทางเลือกแทนปุ่มในหน้า `/admin/users` |
 | `npm run line:rich-menu -- --dry-run` | ตรวจ Rich menu ของ LINE OA โดยไม่ติดต่อ LINE (ไม่ใส่ `--dry-run` = สร้างจริง ดู [LINE_SETUP.md](LINE_SETUP.md)) |
 | `npm run line:rich-menu:image` | วาดรูป Rich menu ใหม่ (ต้องมี Playwright) |
 | `npm run lint` / `npm run typecheck` / `npm test` | ตรวจโค้ด / ตรวจชนิด / รัน automated tests (ใช้ `DATABASE_URL_TEST`) |
@@ -61,7 +62,7 @@ npm run dev
 |---|---|---|
 | **A** | `aree.s` | คุณอารีย์ สุขใจ (รับผิดชอบ 12 ชิ้น) |
 | **B** | `boonmee.k` | คุณบุญมี กล้าหาญ |
-| อื่น ๆ | `kanda.w` (ผู้ดูแลระบบ), `somsak.m` (ยังไม่เชื่อม LINE), `theerapong.r` (อีกสาขา ใช้ทดสอบสิทธิ์) | |
+| อื่น ๆ | `kanda.w` (ผู้ดูแลระบบ เข้าหน้า `/admin` ได้), `somsak.m` (ยังไม่เชื่อม LINE), `theerapong.r` (อีกสาขา ใช้ทดสอบสิทธิ์) | |
 
 1. **ย้ายห้อง** — เข้าเป็น A → ของฉัน → เลือกครุภัณฑ์ → “ย้าย / ส่งต่อ” → แท็บ “ย้ายห้อง” → เลือกห้อง + เหตุผล → “ตรวจสอบแล้วย้าย” → “ยืนยันย้ายห้อง” → รีเฟรชหน้ารายละเอียด: ห้องเปลี่ยน ผู้ดูแลยังเป็น A ประวัติมีผู้ทำรายการ ห้องเดิม ห้องใหม่ วันที่ เหตุผล
 2. **ส่งต่อแล้ว B รับ** — A เลือกแท็บ “ส่งต่อ” (หรือ “ทั้งสองอย่าง”) → เลือกคุณบุญมี → ส่งคำขอ (สถานะ “รอตอบรับ” A ยังเป็นผู้ดูแล)
@@ -78,6 +79,12 @@ npm run dev
 - **ส่งต่อ:** เฉพาะผู้รับผิดชอบ ส่งให้คนในสาขาเดียวกัน สร้าง `transfer_requests(status=pending)`; ระหว่างรอ ผู้ดูแลและห้องไม่เปลี่ยน; ต่อชิ้นมีคำขอรอได้ครั้งละหนึ่ง (partial unique index) ต้องยกเลิกก่อนทำรายการใหม่
 - **ตอบคำขอ:** เฉพาะผู้รับที่ระบุ — รับ = เปลี่ยนผู้รับผิดชอบ (+ ห้องถ้าขอไว้), ปฏิเสธ = คงเดิม บันทึกเหตุผล; คำขอที่ตอบแล้วตอบซ้ำไม่ได้
 - **กดซ้ำไม่ซ้ำ:** ฟอร์มส่ง `idempotencyKey` ทุกครั้ง + ล็อกแถว (`SELECT … FOR UPDATE`) + unique index บน `asset_events(request_id, kind)` และ `notifications(request_id, kind, recipient_id)`
+- **หน้าแอดมิน (`/admin/**`, `/api/admin/**`):** เฉพาะ `role=admin` ที่ยังใช้งานอยู่ ตรวจทุกหน้า (`requireAdmin()` บุคลากรได้ 404) ทุก API (`requireApiAdmin()` ได้ 401/403) และใน service ซ้ำอีกชั้น (`assertAdmin()`)
+  - ไม่ลบผู้ใช้ ใช้ปิดการใช้งาน (`active=false`) แทน ปิดแล้วลบ session ทุกอุปกรณ์และยกเลิกรหัสเชื่อมบัญชีที่ค้าง เปิดกลับได้
+  - ต้องมีผู้ดูแลระบบที่ใช้งานอยู่อย่างน้อย 1 คน (ล็อกแถวผู้ดูแลระบบทั้งหมดก่อนตรวจ คำขอพร้อมกันจึงผ่านไม่ได้ทั้งคู่) และผู้ดูแลระบบเปลี่ยนบทบาท/ปิดการใช้งาน/ยกเลิก LINE ของตัวเองจากหน้าแอดมินไม่ได้
+  - รหัสเชื่อมบัญชีแสดงครั้งเดียว เก็บเฉพาะ SHA-256 อายุ 7 วัน ออกใหม่แล้วรหัสเดิมใช้ไม่ได้ ผู้ใช้ที่ปิดการใช้งานออกรหัสไม่ได้
+  - ยกเลิกการเชื่อม LINE ของผู้ใช้คนอื่น (เช่นผูกผิดคน) จะลบ session ของผู้ใช้นั้นด้วย
+  - ทุกการเปลี่ยนแปลงบันทึกใน `admin_audit_log` (ใคร ทำอะไร กับใคร/อะไร เมื่อไร ค่าก่อน/หลัง) ใน transaction เดียวกัน ไม่บันทึกตัวรหัสเชื่อมบัญชี สคริปต์บันทึกด้วย `actor_id = null`
 - **LINE ส่งไม่สำเร็จ:** คำขอยังอยู่ ผู้รับเปิดจากเมนู “คำขอ” บนเว็บได้ ผลจริงเก็บใน `notifications` (`sent` / `failed` + HTTP status + ข้อความ error / `skipped` + เหตุผล) ผู้ส่งกด “ส่งแจ้งเตือนอีกครั้ง” ได้ (ใช้ `X-Line-Retry-Key` เดิม)
 
 ## 4. โครงสร้างและการจับคู่กับดีไซน์
@@ -93,20 +100,23 @@ npm run dev
 | 07–10 ย้าย/ส่งต่อ, เลือกคน, เลือกห้อง, ตรวจสอบก่อนส่ง | `/assets/[id]/manage` | `.../manage/ManageFlow.tsx` |
 | 11 คำขอ / 12 ตอบคำขอ | `/requests`, `/requests/[id]` | `src/app/(main)/(tabs)/requests/`, `src/app/(main)/requests/[id]/` |
 | 13 บัญชี | `/account` | `src/app/(main)/(tabs)/account/` |
+| ผู้ดูแลระบบ (ไม่มีในดีไซน์) | `/admin` | `src/app/(main)/admin/page.tsx` |
+| ผู้ใช้: รายชื่อ, เพิ่ม, รายละเอียด/แก้ไข | `/admin/users`, `/admin/users/new`, `/admin/users/[id]` | `src/app/(main)/admin/users/` |
 | W1 เชื่อมบัญชี | `/link` | `src/app/link/` |
 | จุดเข้า LIFF | `/liff/...` | `src/app/liff/[[...path]]/` |
 | L2/L3 ข้อความในแชท | Flex Message | `src/lib/line/flex.ts` |
 
-- ชั้นข้อมูล: `src/db/schema.ts` (ตาราง), `src/services/commands.ts` (เขียน + ตรวจสิทธิ์), `src/services/queries.ts` (อ่าน), `src/services/notify.ts` (ส่ง LINE + บันทึกผล)
-- API: `src/app/api/**/route.ts` — `POST /api/assets/[id]/move`, `POST /api/transfers`, `POST /api/transfers/[id]/{accept,reject,cancel,notify}`, `POST /api/reviews`, `/api/auth/*`, `POST /api/line/webhook`
+- ชั้นข้อมูล: `src/db/schema.ts` (ตาราง), `src/services/commands.ts` (เขียน + ตรวจสิทธิ์), `src/services/queries.ts` (อ่าน), `src/services/notify.ts` (ส่ง LINE + บันทึกผล), `src/services/admin.ts` (จัดการผู้ใช้), `src/services/audit.ts` (บันทึกแอดมิน `logAdminAction()` / `listAdminLog()`)
+- API: `src/app/api/**/route.ts` — `POST /api/assets/[id]/move`, `POST /api/transfers`, `POST /api/transfers/[id]/{accept,reject,cancel,notify}`, `POST /api/reviews`, `/api/auth/*`, `POST /api/line/webhook`, `POST /api/admin/users`, `POST /api/admin/users/[id]` (แก้ไข/บทบาท), `POST /api/admin/users/[id]/{active,link-code,unlink-line}`
+- หน้าแอดมินส่วนใหม่: เพิ่มหน้าใต้ `src/app/(main)/admin/` เรียก `requireAdmin()` ทุกหน้า, API เรียก `requireApiAdmin()`, service เรียก `assertAdmin()` และ `logAdminAction(tx, actor, action, target, details)` ใน transaction เดียวกัน แล้วเพิ่มเมนูใน `sections` ของ `/admin` และป้ายการกระทำใน `ADMIN_ACTION_LABELS` (แสดงบันทึกด้วย `src/components/AuditList.tsx`)
 - มือถือ: เลย์เอาต์ตามดีไซน์ 390px, เมนูล่าง, แถบปุ่มยืนยันติดล่างและขยับขึ้นเหนือคีย์บอร์ด (`KeyboardInset` + `interactive-widget=resizes-content`)
 - คอม (≥1024px): เมนูด้านข้าง, ตารางหลายคอลัมน์ในหน้าครุภัณฑ์ทั้งหมด, รายละเอียดคู่ประวัติ, คำขอ “ถึงฉัน/ที่ฉันส่ง” คู่กัน, ตัวเลือกคน/ห้องเป็นกล่องกลางจอ
 
 ## 5. สิ่งที่เปลี่ยนจากดีไซน์ / ยังไม่ได้ทำ
 
-- **เข้าสู่ระบบ:** ดีไซน์หน้า 01/W1 ใช้ชื่อผู้ใช้+รหัสผ่าน TU แต่ระบบนี้ไม่ได้เชื่อมระบบรหัสผ่านของมหาวิทยาลัย จึงใช้ LINE Login + **รหัสเชื่อมบัญชีแบบใช้ครั้งเดียว** ที่ผู้ดูแลระบบออกด้วย `npm run link-code` แทนรหัสผ่าน (ถ้าภายหลังได้ TU SSO ให้แทนที่ `src/services/account.ts#linkWithCode`)
+- **เข้าสู่ระบบ:** ดีไซน์หน้า 01/W1 ใช้ชื่อผู้ใช้+รหัสผ่าน TU แต่ระบบนี้ไม่ได้เชื่อมระบบรหัสผ่านของมหาวิทยาลัย จึงใช้ LINE Login + **รหัสเชื่อมบัญชีแบบใช้ครั้งเดียว** ที่ผู้ดูแลระบบออกจากหน้า `/admin/users` (หรือ `npm run link-code`) แทนรหัสผ่าน ใช้ได้เฉพาะบุคลากรที่ผู้ดูแลระบบเพิ่มไว้ ไม่มีโหมดเปิดให้คนนอกสมัครเอง (ถ้าภายหลังได้ TU SSO ให้แทนที่ `src/services/account.ts#linkWithCode`)
 - หน้าต่าง LINE W2–W4 ใช้หน้าเว็บเดียวกัน (ปรับตามจอ) แทนหน้าแยก, ปุ่มในข้อความแจ้งเตือนใช้คำว่า “ดูคำขอ”
-- ยังไม่มีหน้าแอดมินสำหรับเพิ่มผู้ใช้/ห้อง/ครุภัณฑ์/รอบทบทวน (จัดการผ่านฐานข้อมูลหรือสคริปต์) และยังไม่ส่งแจ้งเตือนเปิดรอบทบทวน
+- ยังไม่มีหน้าแอดมินสำหรับห้อง/ครุภัณฑ์/รอบทบทวน (จัดการผ่านฐานข้อมูลหรือสคริปต์) และยังไม่มีหน้าจัดการสาขา (`make-admin` สร้างสาขาแรกให้ถ้ายังไม่มี) และยังไม่ส่งแจ้งเตือนเปิดรอบทบทวน
 - **Rich menu:** เมนู 6 ช่องใต้แชท OA ตามดีไซน์ สร้างด้วย `npm run line:rich-menu` (ช่องและลิงก์อยู่ที่ `src/lib/line/rich-menu.ts` รูปที่ `scripts/rich-menu/rich-menu.png` ขั้นตอนใน [LINE_SETUP.md](LINE_SETUP.md) หัวข้อ Rich menu) ใช้รูปขนาด Large 2500×1686 แทนสัดส่วนเตี้ยในดีไซน์เพื่อให้ช่องกดง่ายและอัปโหลดใน OA Manager ได้ ส่วนเมนูสำหรับผู้ที่ยังไม่เชื่อมบัญชีในดีไซน์ (“เชื่อมบัญชีกับระบบ / ใช้ทำอะไร”) ยังไม่ได้ทำ ทุกคนเห็นเมนู 6 ช่องเดียวกัน (ผู้ที่ยังไม่เชื่อมบัญชีกดแล้วจะเข้าหน้าเชื่อมบัญชีก่อน)
 
 ---
@@ -192,8 +202,19 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 
 1. Deploy (Deployments → Redeploy หลังใส่ env) → จด URL เช่น `https://asset-tracker.vercel.app`
 2. ตั้งค่า LINE ตาม [LINE_SETUP.md](LINE_SETUP.md) โดยใช้ URL นั้น แล้ว Redeploy อีกครั้งหลังได้ `NEXT_PUBLIC_LIFF_ID`
-3. ออกรหัสเชื่อมบัญชีให้ผู้ใช้จริง (รันในเครื่องโดยชี้ฐานข้อมูลจริง):
+3. ตั้งผู้ดูแลระบบคนแรก (ทำครั้งเดียว รันในเครื่องโดยชี้ฐานข้อมูลจริง) แทนชื่อผู้ใช้ TU และชื่อจริงของคุณ:
 
 ```bash
-DATABASE_URL="postgres://...unpooled..." npm run link-code -- aree.s
+DATABASE_URL="postgres://...unpooled..." npm run make-admin -- <ชื่อผู้ใช้ TU> --name "คุณ<ชื่อ> <นามสกุล>" --position "<ตำแหน่ง>"
 ```
+
+ถ้ามีผู้ใช้นั้นอยู่แล้ว (เช่น seed ไว้) ใส่แค่ชื่อผู้ใช้ สคริปต์จะตั้งเป็นผู้ดูแลระบบให้ ถ้ามีหลายสาขาให้ใส่ `--department "<ชื่อสาขา>"` ด้วย
+
+4. ออกรหัสเชื่อมบัญชีให้ตัวเอง แล้วเข้าสู่ระบบด้วย LINE และกรอกรหัสที่หน้า “เชื่อม LINE กับบัญชีของคุณ”
+
+```bash
+DATABASE_URL="postgres://...unpooled..." npm run link-code -- <ชื่อผู้ใช้ TU>
+```
+
+5. หลังจากนั้นเพิ่มบุคลากรจริงและออกรหัสให้แต่ละคนจากหน้า **ผู้ดูแลระบบ → ผู้ใช้และการเชื่อม LINE** (`/admin/users`) ได้เลย ไม่ต้องใช้ `DATABASE_URL` ของ production อีก
+6. ถ้าเคย `db:seed` ฐานข้อมูลจริงไว้ เมื่อมีผู้ใช้จริงแล้วให้ **ปิดการใช้งานผู้ใช้ตัวอย่าง** (`aree.s`, `boonmee.k`, `kanda.w` ฯลฯ) ที่หน้า `/admin/users` หรือล้างข้อมูลตัวอย่างออก และถ้า LINE ของใครผูกกับผู้ใช้ตัวอย่างอยู่ ให้กด “ยกเลิกการเชื่อม LINE” ของผู้ใช้ตัวอย่างนั้นก่อน แล้วออกรหัสให้บัญชีจริง
