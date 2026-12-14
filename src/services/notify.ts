@@ -7,7 +7,7 @@ import {
   rooms,
   transferRequests,
   users,
-  type NotificationKind,
+  type TransferNotificationKind,
   type User,
 } from "@/db/schema";
 import { Errors } from "@/lib/errors";
@@ -58,7 +58,7 @@ export type NotifyOutcome = {
  */
 export async function sendTransferNotification(
   requestId: string,
-  kind: NotificationKind,
+  kind: TransferNotificationKind,
   fallbackOrigin?: string,
 ): Promise<NotifyOutcome> {
   const db = getDb();
@@ -151,7 +151,7 @@ export async function resendRequestNotification(user: User, requestId: string, f
 /** ไม่ให้ข้อผิดพลาดของ LINE ทำให้รายการที่บันทึกแล้วดูเหมือนล้มเหลว */
 export async function safeNotify(
   requestId: string,
-  kind: NotificationKind,
+  kind: TransferNotificationKind,
   fallbackOrigin?: string,
 ): Promise<NotifyOutcome | null> {
   try {

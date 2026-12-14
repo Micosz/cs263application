@@ -356,6 +356,7 @@ select.input { appearance: none; padding-right: 40px; background: var(--surface)
 .user-row .user-line > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .user-row .line-name { display: none; }
 .admin-form-title { padding-left: 4px; padding-top: 8px; }
+.round-notify { margin-top: 12px; }
 
 /* ---------- แท็บเล็ต ---------- */
 @media (min-width: 720px) {
@@ -425,6 +426,7 @@ select.input { appearance: none; padding-right: 40px; background: var(--surface)
   .side-nav nav a.side-admin { margin-top: 13px; position: relative; }
   .side-nav nav a.side-admin::before { content: ""; position: absolute; top: -7px; left: 12px; right: 12px; border-top: 1px solid var(--line); }
   .admin-form-title { padding-top: 0; }
+  .desk-2 > .round-notify { margin-top: 0; }
 
   .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; align-items: start; }
   .groups .list { margin: 0; }

@@ -100,6 +100,26 @@ from notifications order by created_at desc limit 10;
 
 `status = sent` คือ LINE รับข้อความแล้ว, `failed` มี `http_status`/`error` จาก LINE, `skipped` มีเหตุผล (เช่น ผู้รับยังไม่เชื่อม LINE)
 
+## แจ้งเตือนรอบทบทวน
+
+เมื่อรอบทบทวนเปิด ระบบส่งข้อความ “เปิดรอบทบทวนครุภัณฑ์แล้ว” พร้อมจำนวนรายการที่รับผิดชอบ เวลาปิดรอบ และปุ่ม **เริ่มทบทวน** (`https://liff.line.me/<LIFF ID>/review`) ถึงผู้ใช้ที่ใช้งานอยู่ซึ่งรับผิดชอบครุภัณฑ์ที่ต้องทบทวน และเมื่อเหลือไม่เกิน 7 วันก่อนปิดรอบ จะส่ง “เหลืออีก N รายการที่ยังไม่ได้ทบทวน” พร้อมปุ่ม **ทบทวนต่อ** เฉพาะคนที่ยังไม่ครบ (คนละครั้งต่อรอบ)
+
+- **ส่งเอง:** ผู้ดูแลระบบ → รอบทบทวนและแจ้งเตือน (`/admin/rounds`) → เลือกรอบที่เปิดอยู่ → “ส่งแจ้งเตือนเปิดรอบ” หรือ “เตือนคนที่ยังไม่ครบ”
+- **ส่งอัตโนมัติ:** ตั้ง `CRON_SECRET` บน Vercel (ดู [DEVELOPMENT.md](DEVELOPMENT.md) หัวข้อ 6.5) แล้ว Vercel Cron เรียก `/api/cron/review-rounds` วันละครั้งประมาณ 08:00 น.
+- ผู้ใช้ที่ปิด “เปิดรอบทบทวน และเตือนก่อนปิด 7 วัน” ในหน้าบัญชี หรือยังไม่เชื่อม LINE จะไม่ได้รับ (บันทึกเป็น `skipped` พร้อมเหตุผล)
+- กดซ้ำหรือ cron รันซ้ำได้ ไม่ส่งซ้ำคนที่ได้รับแล้ว คนที่ `failed` หรือ `skipped` จะถูกลองใหม่ (ใช้ `X-Line-Retry-Key` เดิม) เช่น คนที่เพิ่งเชื่อม LINE จะได้รับในครั้งถัดไป
+
+**ตรวจผล:** หน้ารอบ (`/admin/rounds/<id>`) หัวข้อ “ผลการส่งแจ้งเตือน” แสดงสถานะและเหตุผลของแต่ละคน หรือดูในฐานข้อมูล
+
+```sql
+select n.kind, u.username, n.status, n.http_status, n.error, n.attempts, n.sent_at
+from notifications n join users u on u.id = n.recipient_id
+where n.round_id = (select id from review_rounds where name = '<ชื่อรอบ>')
+order by n.kind, n.status;
+```
+
+แถวแจ้งเตือนรอบทบทวนมี `round_id` และ `request_id = null` (แถวของคำขอส่งต่อกลับกัน) หนึ่งแถวต่อ (รอบ, ประเภท, ผู้รับ) ระหว่างพัฒนาดูข้อความที่ระบบสร้างได้ที่ `/dev/line-outbox`
+
 ## แก้ปัญหาที่พบบ่อย
 
 | อาการ | สาเหตุ / วิธีแก้ |
@@ -108,6 +128,8 @@ from notifications order by created_at desc limit 10;
 | `failed` 403 หรือ B ไม่ได้รับ | B ยังไม่เพิ่ม OA เป็นเพื่อน / บล็อก OA |
 | `failed` 401 | `LINE_MESSAGING_CHANNEL_ACCESS_TOKEN` ผิดหรือถูก reissue |
 | `skipped` “ยังไม่ได้ตั้งค่า …” | ยังไม่ใส่ env บน Vercel หรือยังไม่ redeploy |
+| `skipped` “ผู้รับปิดการแจ้งเตือนรอบทบทวนในหน้าบัญชี” | ผู้ใช้ปิดตัวเลือกนี้เอง (เปิดได้ที่หน้า “บัญชี”) |
+| cron ไม่ทำงาน / `/api/cron/review-rounds` ตอบ 503 | ยังไม่ตั้ง `CRON_SECRET` บน Vercel หรือยังไม่ redeploy (ตอบ 401 = secret ไม่ตรง) |
 | กด “ดูคำขอ” แล้วขึ้นหน้าเว็บให้ล็อกอิน | ยังไม่ใส่ `NEXT_PUBLIC_LIFF_ID` (ระบบจะเปิดเว็บตรงแทน — ล็อกอินแล้วกลับมาที่คำขอเดิม) |
 | LIFF ขึ้น “ไม่มี ID token” | LIFF app ยังไม่ติ๊ก scope **openid** |
 | ล็อกอินแล้วขึ้น 400/“invalid client” | Channel ID/secret สลับกับของ Messaging API channel |

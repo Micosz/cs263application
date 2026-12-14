@@ -1,4 +1,4 @@
-import { and, asc, count, countDistinct, desc, eq, gt, ilike, inArray, isNull, lte, gte, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, countDistinct, desc, eq, gt, ilike, inArray, isNull, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { getDb } from "@/db";
 import {
@@ -38,11 +38,12 @@ const usersPerson = { id: users.id, fullName: users.fullName, avatarBg: users.av
 
 /* ---------------------------- รอบทบทวน ---------------------------- */
 
+/** รอบที่เปิดอยู่: ช่วงเวลาแบบครึ่งเปิด starts_at <= now < ends_at (รอบซ้อนกันไม่ได้ จึงมีได้รอบเดียว) */
 export async function getActiveRound(now = new Date()) {
   const [r] = await getDb()
     .select()
     .from(reviewRounds)
-    .where(and(lte(reviewRounds.startsAt, now), gte(reviewRounds.endsAt, now)))
+    .where(and(lte(reviewRounds.startsAt, now), gt(reviewRounds.endsAt, now)))
     .orderBy(desc(reviewRounds.startsAt))
     .limit(1);
   return r ?? null;
