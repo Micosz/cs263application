@@ -1,3 +1,4 @@
+import { AssetLabel } from "@/components/AssetLabel";
 import { StateCard, TopBar } from "@/components/bits";
 import { requireUser } from "@/lib/auth";
 import { AppError } from "@/lib/errors";
@@ -32,11 +33,12 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
       <TopBar
         title="คำขอส่งต่อ"
         back="/requests"
-        right={<span className="mono" style={{ fontSize: 12.5 }}>{requestCode(r.seq, r.createdAt)}</span>}
+        right={<span className="mono">{requestCode(r.seq, r.createdAt)}</span>}
       />
       <RequestView
         role={role}
-        me={{ id: user.id, fullName: user.fullName, avatarBg: user.avatarBg, avatarFg: user.avatarFg }}
+        meId={user.id}
+        label={<AssetLabel asset={r.asset} />}
         req={{
           id: r.id,
           status: r.status,

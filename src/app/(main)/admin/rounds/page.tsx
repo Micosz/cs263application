@@ -83,7 +83,7 @@ function RoundRow({ r, total }: { r: AdminRoundRow; total: number }) {
           </span>
         ) : null}
       </span>
-      <Icon name="chevronRight" size={18} color="#6B6B75" />
+      <Icon name="chevronRight" size={18} color="var(--muted)" />
     </Link>
   );
 }

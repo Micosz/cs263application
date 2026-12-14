@@ -58,13 +58,13 @@ export default async function MyHistoryPage({ searchParams }: { searchParams: Pr
               {d.items.map((e) => {
                 const t = describeEvent(e, user.id);
                 return (
-                  <Link key={e.id} href={`/assets/${e.asset.id}`} className="item" style={{ alignItems: "flex-start", padding: "12px 14px" }}>
+                  <Link key={e.id} href={`/assets/${e.asset.id}`} className="item top">
                     <Thumb type={e.asset.type} size={48} />
-                    <span className="item-body" style={{ gap: 2 }}>
-                      <span style={{ fontSize: 15.5, fontWeight: 600, lineHeight: 1.4, overflowWrap: "anywhere" }}>{t.text}</span>
-                      <span style={{ fontSize: 14.5, overflowWrap: "anywhere" }}>{e.asset.name}</span>
+                    <span className="item-body">
+                      <b>{t.text}</b>
+                      <span>{e.asset.name}</span>
                       <span className="mono">{e.asset.code}</span>
-                      {t.sub ? <span className="meta" style={{ overflowWrap: "anywhere" }}>{t.sub}</span> : null}
+                      {t.sub ? <span className="meta">{t.sub}</span> : null}
                     </span>
                     <time dateTime={e.createdAt.toISOString()} className="meta" style={{ flexShrink: 0 }}>
                       {fmtTime(e.createdAt)}

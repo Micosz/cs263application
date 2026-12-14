@@ -1,53 +1,44 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { initialOf } from "@/lib/format";
-import { typeImagePath } from "@/lib/type-images";
 import { Icon } from "./Icon";
+import { Sketch } from "./Sketch";
 
-export function Avatar({
-  person,
-  size = 44,
-}: {
-  person: { fullName: string; avatarBg: string; avatarFg: string };
-  size?: number;
-}) {
+/** วงกลมอักษรย่อของบุคคล ใช้สีเดียวกันทุกคนตามหน้าหลัก */
+export function Avatar({ person, size = 44 }: { person: { fullName: string }; size?: number }) {
   return (
-    <span
-      aria-hidden="true"
-      className="avatar"
-      style={{
-        width: size,
-        height: size,
-        background: person.avatarBg,
-        color: person.avatarFg,
-        fontSize: Math.round(size * 0.42),
-      }}
-    >
+    <span aria-hidden="true" className="avatar" style={{ width: size, height: size, fontSize: Math.round(size * 0.48) }}>
       {initialOf(person.fullName)}
     </span>
   );
 }
 
-export const typeImg = (type: string) => typeImagePath(type, "svg");
+/** คำขอแบบข้อความแชต: ผู้ส่ง เวลา แล้วตามด้วยข้อความและฉลากที่แนบมา (from = ชื่อเต็ม ใช้ทำอักษรย่อ) */
+export function Thread({ from, name, when, dateTime, children }: { from: string; name: string; when: string; dateTime?: string; children: ReactNode }) {
+  return (
+    <article className="thread">
+      <span className="initial" aria-hidden="true">{initialOf(from)}</span>
+      <div>
+        <div className="byline">
+          <h3>{name}</h3>
+          <time dateTime={dateTime}>{when}</time>
+        </div>
+        {children}
+      </div>
+    </article>
+  );
+}
 
-export function Thumb({
-  type,
-  size = 52,
-  alt = "",
-}: {
-  type: string;
-  size?: 48 | 52 | 56 | 60;
-  alt?: string;
-}) {
+/** ภาพลายเส้นตามประเภทครุภัณฑ์ในรายการ */
+export function Thumb({ type, size = 52 }: { type: string; size?: 48 | 52 | 56 | 60 }) {
   return (
     <span className={`thumb s${size}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- ไอคอน SVG ขนาดเล็กจากดีไซน์ */}
-      <img src={typeImg(type)} alt={alt} width={size * 0.8} height={size * 0.8} />
+      <Sketch type={type} />
     </span>
   );
 }
 
-/** หัวหน้าที่มีปุ่มย้อนกลับ/ปิด ตามดีไซน์ (52px) */
+/** หัวหน้าที่มีปุ่มย้อนกลับหรือปิด */
 export function TopBar({
   title,
   back,
@@ -67,7 +58,7 @@ export function TopBar({
           <Icon name={close ? "close" : "back"} stroke={2.2} />
         </Link>
       ) : (
-        <span style={{ width: 12 }} />
+        <span className="topbar-gap" />
       )}
       <h1>{title}</h1>
       {right}
@@ -97,14 +88,29 @@ export function StateCard({
   action?: { href: string; label: string };
 }) {
   return (
-    <div className="card pad16" role="status" style={{ margin: "16px" }}>
-      <h2 style={{ fontSize: 18, fontWeight: 700 }}>{title}</h2>
-      <p style={{ marginTop: 6, fontSize: 15, lineHeight: 1.55, color: "var(--muted)" }}>{message}</p>
+    <div className="state-card" role="status">
+      <h2>{title}</h2>
+      <p>{message}</p>
       {action ? (
-        <Link href={action.href} className="btn secondary sm" style={{ marginTop: 14, width: "100%" }}>
+        <Link href={action.href} className="btn secondary sm">
           {action.label}
         </Link>
       ) : null}
+    </div>
+  );
+}
+
+/** ตราและชื่อหน่วยงานในหน้าที่ยังไม่เข้าสู่ระบบ */
+export function EntryBrand({ children }: { children?: ReactNode }) {
+  return (
+    <div className="entry-brand">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/tu-seal.png" alt="ตรามหาวิทยาลัยธรรมศาสตร์" width={52} height={52} />
+      <div>
+        <b>มหาวิทยาลัยธรรมศาสตร์</b>
+        สาขาวิชาวิทยาการคอมพิวเตอร์
+      </div>
+      {children}
     </div>
   );
 }

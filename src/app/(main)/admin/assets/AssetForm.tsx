@@ -226,10 +226,10 @@ export function AssetForm({
 
   if (creating) {
     return (
-      <form onSubmit={submit} noValidate style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-        <div style={{ flex: 1, padding: "16px 16px 0" }}>
+      <form onSubmit={submit} noValidate className="fill">
+        <div className="fill-body">
           {fields}
-          <p className="note" style={{ margin: "16px 4px 0", fontSize: 14 }}>
+          <p className="note" style={{ margin: "16px 0 0", fontSize: 14 }}>
             <Icon name="info" size={18} />
             <span>เลือกได้เฉพาะห้องและผู้ใช้ที่ใช้งานอยู่ ประวัติของครุภัณฑ์จะเริ่มจากรายการ “เพิ่มเข้าระบบ”</span>
           </p>

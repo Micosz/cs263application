@@ -485,7 +485,7 @@ describe("ผู้ดูแลระบบย้ายห้อง / เปล�
     expect((await listMyAssets(f.B)).rows.map((r) => r.code)).toEqual(["L-001"]);
     expect((await listMyAssets(f.A)).rows.map((r) => r.code)).toEqual(["L-002"]);
     const [h] = await getAssetHistory(f.laptop.id);
-    expect(describeEvent(h, f.B.id)).toEqual({ text: "เปลี่ยนผู้ดูแลจากคุณเอเป็นคุณ", sub: "โดยคุณเค · เหตุผล: คุณเอย้ายงาน" });
+    expect(describeEvent(h, f.B.id)).toEqual({ text: "เปลี่ยนผู้ดูแลจากคุณเอเป็นคุณ", sub: "โดยคุณเค, เหตุผล: คุณเอย้ายงาน" });
     const [log] = await auditRows("asset.reassign");
     expect(log.details).toEqual({ from: "คุณเอ ทดสอบ (a)", to: "คุณบี ทดสอบ (b)", reason: "คุณเอย้ายงาน" });
 
@@ -555,7 +555,7 @@ describe("จำหน่ายออก", () => {
     expect(d.asset.disposedAt).toBeInstanceOf(Date);
     expect(d.canManage).toBe(false);
     expect(d.disposedBy?.fullName).toBe("คุณเค แอดมิน");
-    expect(describeEvent(d.history[0], f.A.id)).toEqual({ text: "จำหน่ายออกแล้ว", sub: "โดยคุณเค · เหตุผล: ชำรุดซ่อมไม่คุ้ม" });
+    expect(describeEvent(d.history[0], f.A.id)).toEqual({ text: "จำหน่ายออกแล้ว", sub: "โดยคุณเค, เหตุผล: ชำรุดซ่อมไม่คุ้ม" });
 
     // ทำรายการต่อไม่ได้
     await expectAppError(moveRoom(f.A, { assetId: f.laptop.id, toRoomId: f.r102.id, reason: "x", idempotencyKey: key() }), 409, "disposed");

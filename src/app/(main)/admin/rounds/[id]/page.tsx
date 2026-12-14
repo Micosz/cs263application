@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Avatar, StateCard, TopBar } from "@/components/bits";
 import { AuditList } from "@/components/AuditList";
 import { Icon } from "@/components/Icon";
+import { RoomBadge } from "@/components/RoomSign";
 import type { NotificationStatus, RoundNotificationKind } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { AppError } from "@/lib/errors";
@@ -82,7 +83,7 @@ export default async function AdminRoundPage({
       <div className="content">
         {sp.created ? (
           <div className="alert ok" role="status">
-            <Icon name="check" size={19} color="#2F7A3A" />
+            <Icon name="check" size={19} color="var(--green)" />
             <span>
               <strong>เพิ่มรอบทบทวนแล้ว</strong>
               {round.status === "current"
@@ -92,7 +93,7 @@ export default async function AdminRoundPage({
           </div>
         ) : null}
 
-        <div className="desk-2 pad" style={{ paddingTop: 12 }}>
+        <div className="desk-2 pad" style={{ paddingTop: 14 }}>
           <div className="stack" style={{ gap: 12 }}>
             <div className="card pad16" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
               <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
@@ -106,10 +107,10 @@ export default async function AdminRoundPage({
             </div>
 
             <section className="card pad16" aria-labelledby="progress-title">
-              <h2 id="progress-title" style={{ fontSize: 15, fontWeight: 600, color: "var(--muted)" }}>
+              <h2 id="progress-title" className="meta">
                 ความคืบหน้า
               </h2>
-              <p style={{ marginTop: 4, fontSize: 22, fontWeight: 700 }}>
+              <p style={{ marginTop: 2, fontSize: 21, fontWeight: 700 }}>
                 ทบทวนแล้ว {fmtNumber(overall.reviewed)} จาก {fmtNumber(overall.total)} รายการ
               </p>
               <div
@@ -140,10 +141,10 @@ export default async function AdminRoundPage({
           </div>
 
           <section className="card round-notify" aria-labelledby="notify-title">
-            <div className="kv" style={{ minHeight: 60, borderBottom: 0 }}>
-              <span className="k-icon" style={{ width: "auto" }}><Icon name="chat" /></span>
-              <span style={{ flex: 1, display: "flex", flexDirection: "column", lineHeight: 1.4, minWidth: 0 }}>
-                <h2 id="notify-title" style={{ fontSize: 16, fontWeight: 400 }}>แจ้งเตือนทาง LINE</h2>
+            <div className="kv last">
+              <span className="k-icon"><Icon name="chat" /></span>
+              <span className="kv-main">
+                <h2 id="notify-title">แจ้งเตือนทาง LINE</h2>
                 {KINDS.map((k) => (
                   <span key={k} style={{ fontSize: 13.5 }} className="muted">
                     {ROUND_KIND_LABELS[k]}: {summaryText(notes.summary[k])}
@@ -178,8 +179,8 @@ export default async function AdminRoundPage({
 
         <div className="desk-2 pad">
           <section>
-            <h2 className="section-title strong" style={{ paddingLeft: 4 }}>ตามผู้รับผิดชอบ</h2>
-            <div className="list" style={{ margin: 0 }}>
+            <h2 className="section-title strong">ตามผู้รับผิดชอบ</h2>
+            <div className="list">
               {byCustodian.map((c) => (
                 <div key={c.id} className="item">
                   <Avatar person={c} size={40} />
@@ -192,8 +193,8 @@ export default async function AdminRoundPage({
                       ทบทวนแล้ว {fmtNumber(c.reviewed)} จาก {fmtNumber(c.total)}
                       {!c.hasLine ? ", ยังไม่เชื่อม LINE" : !c.notifyReview ? ", ปิดการแจ้งเตือน" : ""}
                     </span>
-                    <span className="progress" style={{ marginTop: 6, display: "block" }} aria-hidden="true">
-                      <span style={{ display: "block", height: 6, width: `${pct(c.reviewed, c.total)}%`, background: "var(--green)" }} />
+                    <span className="progress" style={{ marginTop: 6 }} aria-hidden="true">
+                      <span style={{ width: `${pct(c.reviewed, c.total)}%` }} />
                     </span>
                   </span>
                   <RemainingStatus total={c.total} reviewed={c.reviewed} />
@@ -203,18 +204,18 @@ export default async function AdminRoundPage({
             </div>
           </section>
           <section>
-            <h2 className="section-title strong" style={{ paddingLeft: 4 }}>ตามห้อง</h2>
-            <div className="list" style={{ margin: 0 }}>
+            <h2 className="section-title strong">ตามห้อง</h2>
+            <div className="list">
               {byRoom.map((r) => (
                 <div key={r.id} className="item">
-                  <span className="room-badge">{r.code}</span>
+                  <RoomBadge code={r.code} />
                   <span className="item-body">
                     <span className="item-title">{r.name || `ห้อง ${r.code}`}</span>
                     <span className="meta">
                       ทบทวนแล้ว {fmtNumber(r.reviewed)} จาก {fmtNumber(r.total)}
                     </span>
-                    <span className="progress" style={{ marginTop: 6, display: "block" }} aria-hidden="true">
-                      <span style={{ display: "block", height: 6, width: `${pct(r.reviewed, r.total)}%`, background: "var(--green)" }} />
+                    <span className="progress" style={{ marginTop: 6 }} aria-hidden="true">
+                      <span style={{ width: `${pct(r.reviewed, r.total)}%` }} />
                     </span>
                   </span>
                   <RemainingStatus total={r.total} reviewed={r.reviewed} />

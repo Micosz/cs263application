@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { Avatar, StateCard, TopBar, typeImg } from "@/components/bits";
+import { AssetLabel } from "@/components/AssetLabel";
+import { Avatar, StateCard, TopBar } from "@/components/bits";
 import { AuditList } from "@/components/AuditList";
 import { Icon } from "@/components/Icon";
+import { RoomBadge } from "@/components/RoomSign";
 import { requireAdmin } from "@/lib/auth";
 import { AppError } from "@/lib/errors";
-import { fmtDate, roomLabel } from "@/lib/format";
+import { fmtDate } from "@/lib/format";
 import { getAssetForAdmin, listAssetFormOptions } from "@/services/admin-assets";
 import { listAdminLog } from "@/services/audit";
 import { AssetForm } from "../AssetForm";
@@ -44,19 +46,19 @@ export default async function AdminAssetPage({
 
   return (
     <>
-      <TopBar title={asset.name} back="/admin/assets" />
+      <TopBar title="ครุภัณฑ์" back="/admin/assets" />
       <div className="content">
         {sp.created ? (
-          <div className="alert ok" role="status" style={{ margin: "12px 16px 0" }}>
-            <Icon name="check" size={19} color="#2F7A3A" />
+          <div className="alert ok" role="status">
+            <Icon name="check" size={19} color="var(--green)" />
             <span>
               <strong>เพิ่มครุภัณฑ์แล้ว</strong>ผู้รับผิดชอบเห็นรายการนี้ในหน้า “ของฉัน” ได้ทันที
             </span>
           </div>
         ) : null}
         {disposed ? (
-          <div className="alert err" role="status" style={{ margin: "12px 16px 0" }}>
-            <Icon name="warning" size={19} color="#C3002F" />
+          <div className="alert err" role="status">
+            <Icon name="warning" size={19} color="var(--red)" />
             <span>
               <strong>จำหน่ายออกแล้ว {fmtDate(asset.disposedAt!)}</strong>
               {d.disposedBy?.fullName ? `โดย${d.disposedBy.fullName} ` : ""}
@@ -64,17 +66,12 @@ export default async function AdminAssetPage({
             </span>
           </div>
         ) : null}
-        <div className="desk-2 pad" style={{ paddingTop: 12 }}>
+        <div className="desk-2 pad" style={{ paddingTop: 14 }}>
           <div className="stack" style={{ gap: 12 }}>
-            <div className="card" style={{ padding: 16, display: "flex", alignItems: "center", gap: 14 }}>
-              <span className="thumb s60">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={typeImg(asset.typeKey)} alt={`ภาพประกอบ${d.typeLabel}`} width={48} height={48} />
-              </span>
-              <div style={{ display: "flex", flexDirection: "column", gap: 2, lineHeight: 1.4, minWidth: 0 }}>
-                <span style={{ fontSize: 18, fontWeight: 700, overflowWrap: "anywhere" }}>{asset.name}</span>
-                <span className="mono" style={{ fontSize: 13 }}>{asset.code}</span>
-                <span style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
+            <div className="label-card hero">
+              <AssetLabel asset={{ code: asset.code, name: asset.name, type: asset.typeKey }} heading />
+              <div className="label-foot">
+                <span className="tags">
                   <span className="tag">{d.typeLabel}</span>
                   {disposed ? <span className="tag off">จำหน่ายแล้ว</span> : <span className="tag ok">ใช้งานอยู่</span>}
                   {d.pending ? <span className="tag info">รอตอบรับ</span> : null}
@@ -83,20 +80,20 @@ export default async function AdminAssetPage({
             </div>
 
             <div className="card">
-              <Link href={`/admin/rooms/${room.id}`} className="kv" style={{ color: "inherit", textDecoration: "none" }}>
-                <span className="k-icon"><Icon name="pin" /></span>
-                <span style={{ flex: 1, display: "flex", flexDirection: "column", lineHeight: 1.4, minWidth: 0 }}>
+              <Link href={`/admin/rooms/${room.id}`} className="kv">
+                <RoomBadge code={room.code} />
+                <span className="kv-main">
                   <span className="k">{disposed ? "ห้อง ณ วันที่จำหน่าย" : "อยู่ที่"}</span>
-                  <span className="v">ห้อง {roomLabel(room)}</span>
+                  <span className="v">{room.name || `ห้อง ${room.code}`}</span>
                   <span className="k">
                     {d.departmentName}
                     {room.active ? "" : " (ห้องปิดการใช้งาน)"}
                   </span>
                 </span>
               </Link>
-              <Link href={`/admin/users/${custodian.id}`} className="kv" style={{ color: "inherit", textDecoration: "none" }}>
-                <Avatar person={custodian} size={36} />
-                <span style={{ flex: 1, display: "flex", flexDirection: "column", lineHeight: 1.4, minWidth: 0 }}>
+              <Link href={`/admin/users/${custodian.id}`} className="kv">
+                <span className="kv-lead"><Avatar person={custodian} size={40} /></span>
+                <span className="kv-main">
                   <span className="k">{disposed ? "ผู้ดูแล ณ วันที่จำหน่าย" : "ผู้ดูแล"}</span>
                   <span className="v">{custodian.fullName}</span>
                   <span className="k">
@@ -105,10 +102,10 @@ export default async function AdminAssetPage({
                   </span>
                 </span>
               </Link>
-              <Link href={`/assets/${asset.id}`} className="kv" style={{ color: "inherit", textDecoration: "none" }}>
-                <span className="k-icon"><Icon name="clock" /></span>
-                <span style={{ flex: 1, fontSize: 16, fontWeight: 600 }}>ดูหน้าครุภัณฑ์และประวัติทั้งหมด</span>
-                <Icon name="chevronRight" size={18} color="#6B6B75" />
+              <Link href={`/assets/${asset.id}`} className="kv">
+                <span className="kv-lead"><Icon name="clock" /></span>
+                <b className="kv-main">ดูหน้าครุภัณฑ์และประวัติทั้งหมด</b>
+                <Icon name="chevronRight" size={18} color="var(--muted)" />
               </Link>
             </div>
 
@@ -139,7 +136,7 @@ export default async function AdminAssetPage({
               initial={{ code: asset.code, name: asset.name, typeKey: asset.typeKey }}
             />
             {disposed ? (
-              <p className="note" style={{ margin: "10px 4px 0", fontSize: 14 }}>
+              <p className="note" style={{ margin: "10px 0 0", fontSize: 14 }}>
                 <Icon name="info" size={18} />
                 <span>ครุภัณฑ์ที่จำหน่ายแล้วแก้ไขข้อมูลไม่ได้ เก็บไว้เป็นประวัติ</span>
               </p>

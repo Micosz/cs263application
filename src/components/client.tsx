@@ -95,7 +95,6 @@ export function Sheet({
   return (
     <div className="sheet-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={label} className={`sheet${full ? " full" : ""}`}>
-        {full ? null : <span className="grabber" aria-hidden="true" />}
         {children}
       </div>
     </div>

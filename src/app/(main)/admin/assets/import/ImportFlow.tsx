@@ -75,7 +75,7 @@ export function ImportFlow() {
     return (
       <div className="done">
         <h2>
-          <Icon name="check" size={26} color="#2F7A3A" stroke={2.6} />
+          <Icon name="check" size={26} color="var(--green)" stroke={2.6} />
           นำเข้าแล้ว {done.created} รายการ
         </h2>
         <p>ทุกชิ้นมีประวัติ “เพิ่มเข้าระบบ” และผู้รับผิดชอบเห็นในหน้า “ของฉัน” ได้ทันที</p>
@@ -107,7 +107,7 @@ export function ImportFlow() {
           <Icon name="upload" size={18} /> เลือกไฟล์ CSV
           <input type="file" accept=".csv,text/csv,text/plain" onChange={onFile} className="sr-only" />
         </label>
-        {fileName ? <p className="meta" style={{ margin: "0 4px" }}>ไฟล์: {fileName}</p> : null}
+        {fileName ? <p className="meta" style={{ margin: 0 }}>ไฟล์: {fileName}</p> : null}
         {fileError ? <p className="field-error" role="alert">{fileError}</p> : null}
         <label className="field">
           <span>หรือวางข้อความ CSV</span>
@@ -135,8 +135,8 @@ export function ImportFlow() {
             {ok ? `พร้อมนำเข้า ${preview.total} รายการ` : `พบปัญหา ${preview.errorCount} จาก ${preview.total} แถว`}
           </h2>
           {!ok ? (
-            <div className="alert warn" role="note" style={{ margin: "0 16px 12px" }}>
-              <Icon name="warning" size={19} color="#9A3F00" />
+            <div className="alert warn" role="note" style={{ margin: "0 var(--gutter) 14px" }}>
+              <Icon name="warning" size={19} color="var(--orange)" />
               <span>
                 <strong>ยังนำเข้าไม่ได้</strong>แก้ไขแถวที่มีปัญหาในไฟล์แล้วตรวจใหม่ ระบบจะนำเข้าเมื่อทุกแถวถูกต้องเท่านั้น
               </span>
@@ -164,12 +164,12 @@ export function ImportFlow() {
                     </span>
                   ))}
                 </span>
-                {r.errors.length ? null : <Icon name="check" size={18} color="#2F7A3A" stroke={2.4} />}
+                {r.errors.length ? null : <Icon name="check" size={18} color="var(--green)" stroke={2.4} />}
               </div>
             ))}
           </div>
           {commit.error ? (
-            <p className="field-error" role="alert" style={{ margin: "12px 20px 0" }}>{commit.error.error}</p>
+            <p className="field-error" role="alert" style={{ margin: "12px var(--gutter) 0" }}>{commit.error.error}</p>
           ) : null}
           {ok ? (
             <div className="actionbar">
@@ -178,7 +178,7 @@ export function ImportFlow() {
               </button>
             </div>
           ) : (
-            <div style={{ height: 24 }} />
+            <div className="page-end" />
           )}
         </section>
       ) : null}

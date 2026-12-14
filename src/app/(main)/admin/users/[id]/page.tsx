@@ -46,24 +46,24 @@ export default async function AdminUserPage({
       <TopBar title={u.fullName} back="/admin/users" />
       <div className="content">
         {sp.created ? (
-          <div className="alert ok" role="status" style={{ margin: "12px 16px 0" }}>
-            <Icon name="check" size={19} color="#2F7A3A" />
+          <div className="alert ok" role="status">
+            <Icon name="check" size={19} color="var(--green)" />
             <span>
               <strong>เพิ่มผู้ใช้แล้ว</strong>ออกรหัสเชื่อมบัญชีแล้วส่งให้เจ้าของบัญชี เพื่อเข้าสู่ระบบด้วย LINE ครั้งแรก
             </span>
           </div>
         ) : null}
-        <div className="desk-2 pad" style={{ paddingTop: 12 }}>
+        <div className="desk-2 pad" style={{ paddingTop: 14 }}>
           <div className="stack" style={{ gap: 12 }}>
-            <div className="card" style={{ padding: 16, display: "flex", alignItems: "center", gap: 14 }}>
+            <div className="card identity">
               <Avatar person={u} size={56} />
-              <div style={{ display: "flex", flexDirection: "column", gap: 2, lineHeight: 1.4, minWidth: 0 }}>
-                <span style={{ fontSize: 18, fontWeight: 700, overflowWrap: "anywhere" }}>{u.fullName}</span>
-                <span style={{ fontSize: 14 }} className="muted">
+              <div>
+                <b>{u.fullName}</b>
+                <span className="meta">
                   {[u.position, u.departmentName].filter(Boolean).join(", ")}
                 </span>
-                <span className="mono" style={{ fontSize: 12.5 }}>{u.username}</span>
-                <span style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
+                <span className="mono">{u.username}</span>
+                <span className="tags">
                   <span className={`tag${u.role === "admin" ? " admin" : ""}`}>{ROLE_LABELS[u.role]}</span>
                   {u.active ? null : <span className="tag off">ปิดการใช้งาน</span>}
                   {isSelf ? <span className="tag">คุณ</span> : null}
@@ -72,20 +72,20 @@ export default async function AdminUserPage({
             </div>
 
             <div className="card">
-              <div className="kv" style={{ minHeight: 60, borderBottom: 0 }}>
-                <span className="k-icon" style={{ width: "auto" }}><Icon name="chat" /></span>
-                <span style={{ flex: 1, display: "flex", flexDirection: "column", lineHeight: 1.4, minWidth: 0 }}>
-                  <span style={{ fontSize: 16 }}>LINE</span>
+              <div className="kv last">
+                <span className="k-icon"><Icon name="chat" /></span>
+                <span className="kv-main">
+                  <span>LINE</span>
                   {u.hasLine ? (
-                    <span style={{ fontSize: 13.5, fontWeight: 600, overflowWrap: "anywhere" }} className="tone-ok">
+                    <span className="sub tone-ok">
                       เชื่อมกับ {u.lineDisplayName ?? "LINE"} แล้ว
                       {u.lineLinkedAt ? ` เมื่อ ${fmtDate(u.lineLinkedAt)}` : ""}
                     </span>
                   ) : (
-                    <span style={{ fontSize: 13.5, fontWeight: 600 }} className="tone-warn">ยังไม่เชื่อม LINE</span>
+                    <span className="sub tone-warn">ยังไม่เชื่อม LINE</span>
                   )}
                   {u.codePending && u.linkCodeExpiresAt ? (
-                    <span style={{ fontSize: 13.5 }} className="tone-info">
+                    <span className="sub tone-info">
                       มีรหัสที่ยังไม่ได้ใช้ หมดอายุ {fmtDateTime(u.linkCodeExpiresAt)}
                     </span>
                   ) : null}
@@ -102,14 +102,14 @@ export default async function AdminUserPage({
             </div>
 
             <div className="card">
-              <div className="kv" style={{ minHeight: 60, borderBottom: 0 }}>
-                <span className="k-icon" style={{ width: "auto" }}><Icon name="user" /></span>
-                <span style={{ flex: 1, display: "flex", flexDirection: "column", lineHeight: 1.4 }}>
-                  <span style={{ fontSize: 16 }}>สถานะบัญชี</span>
-                  <span style={{ fontSize: 13.5, fontWeight: 600 }} className={u.active ? "tone-ok" : "muted"}>
+              <div className="kv last">
+                <span className="k-icon"><Icon name="user" /></span>
+                <span className="kv-main">
+                  <span>สถานะบัญชี</span>
+                  <span className={`sub ${u.active ? "tone-ok" : "muted"}`}>
                     {u.active ? "ใช้งานอยู่" : "ปิดการใช้งาน เข้าสู่ระบบไม่ได้"}
                   </span>
-                  <span style={{ fontSize: 13.5 }} className="muted">รับผิดชอบครุภัณฑ์ {u.assetCount} ชิ้น</span>
+                  <span className="sub muted">รับผิดชอบครุภัณฑ์ {u.assetCount} ชิ้น</span>
                 </span>
               </div>
               <ActiveToggle user={target} active={u.active} isSelf={isSelf} assetCount={u.assetCount} />

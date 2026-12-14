@@ -11,7 +11,7 @@ export default async function NewRoomPage() {
   return (
     <>
       <TopBar title="เพิ่มห้อง" close="/admin/rooms" />
-      <div className="content narrow" style={{ display: "flex", flexDirection: "column", flex: "1 0 auto" }}>
+      <div className="content narrow fill">
         <RoomForm departments={departments.map((d) => ({ id: d.id, name: d.name }))} />
       </div>
     </>

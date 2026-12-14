@@ -37,8 +37,8 @@ export function AssetActions({
   return (
     <>
       {pending ? (
-        <div className="alert" role="note" style={{ margin: "0 16px 12px" }}>
-          <Icon name="clock" size={19} color="#1F6A8A" />
+        <div className="alert" role="note">
+          <Icon name="clock" size={19} color="var(--blue)" />
           <span>
             <strong className="tone-info">มีคำขอส่งต่อให้{pending.toName}ที่รอตอบรับ</strong>
             ย้ายห้อง เปลี่ยนผู้รับผิดชอบ หรือจำหน่ายออกได้หลังคำขอนี้ถูกตอบหรือยกเลิก

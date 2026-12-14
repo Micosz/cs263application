@@ -2,6 +2,7 @@ import Link from "next/link";
 import { StateCard, TopBar } from "@/components/bits";
 import { AuditList } from "@/components/AuditList";
 import { Icon } from "@/components/Icon";
+import { RoomBadge } from "@/components/RoomSign";
 import { requireAdmin } from "@/lib/auth";
 import { AppError } from "@/lib/errors";
 import { listDepartmentsForAdmin } from "@/services/admin";
@@ -45,45 +46,42 @@ export default async function AdminRoomPage({
       <TopBar title={`ห้อง ${r.code}`} back="/admin/rooms" />
       <div className="content">
         {sp.created ? (
-          <div className="alert ok" role="status" style={{ margin: "12px 16px 0" }}>
-            <Icon name="check" size={19} color="#2F7A3A" />
+          <div className="alert ok" role="status">
+            <Icon name="check" size={19} color="var(--green)" />
             <span>
               <strong>เพิ่มห้องแล้ว</strong>เลือกห้องนี้ได้ตอนเพิ่มครุภัณฑ์ ย้ายห้อง และส่งต่อ
             </span>
           </div>
         ) : null}
-        <div className="desk-2 pad" style={{ paddingTop: 12 }}>
+        <div className="desk-2 pad" style={{ paddingTop: 14 }}>
           <div className="stack" style={{ gap: 12 }}>
-            <div className="card" style={{ padding: 16, display: "flex", alignItems: "center", gap: 14 }}>
-              <span className="room-badge" style={{ width: 56, height: 56, fontSize: 15 }}>{r.code}</span>
-              <div style={{ display: "flex", flexDirection: "column", gap: 2, lineHeight: 1.4, minWidth: 0 }}>
-                <span style={{ fontSize: 18, fontWeight: 700, overflowWrap: "anywhere" }}>
-                  ห้อง {r.code}
-                  {r.name ? ` ${r.name}` : ""}
-                </span>
-                <span style={{ fontSize: 14 }} className="muted">{r.departmentName}</span>
-                <span style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
+            <div className="card identity">
+              <RoomBadge code={r.code} large />
+              <div>
+                <b>{r.name || `ห้อง ${r.code}`}</b>
+                <span className="meta">{r.departmentName}</span>
+                <span className="tags">
                   {r.active ? <span className="tag ok">ใช้งานอยู่</span> : <span className="tag off">ปิดการใช้งาน</span>}
                 </span>
               </div>
             </div>
 
             <div className="card">
-              <Link href={`/admin/assets?room=${r.id}&status=all`} className="kv" style={{ minHeight: 60, color: "inherit", textDecoration: "none" }}>
-                <span className="k-icon" style={{ width: "auto" }}><Icon name="box" /></span>
-                <span style={{ flex: 1, display: "flex", flexDirection: "column", lineHeight: 1.4 }}>
-                  <span style={{ fontSize: 16 }}>ครุภัณฑ์ในห้องนี้ {r.assetCount} รายการ</span>
+              <Link href={`/admin/assets?room=${r.id}&status=all`} className="kv">
+                <span className="k-icon"><Icon name="box" /></span>
+                <span className="kv-main">
+                  <span>ครุภัณฑ์ในห้องนี้ {r.assetCount} รายการ</span>
                   {r.disposedCount ? (
-                    <span style={{ fontSize: 13.5 }} className="muted">จำหน่ายแล้ว {r.disposedCount} รายการ</span>
+                    <span className="sub muted">จำหน่ายแล้ว {r.disposedCount} รายการ</span>
                   ) : null}
                 </span>
-                <Icon name="chevronRight" size={18} color="#6B6B75" />
+                <Icon name="chevronRight" size={18} color="var(--muted)" />
               </Link>
-              <div className="kv" style={{ minHeight: 60, borderBottom: 0 }}>
-                <span className="k-icon" style={{ width: "auto" }}><Icon name="pin" /></span>
-                <span style={{ flex: 1, display: "flex", flexDirection: "column", lineHeight: 1.4 }}>
-                  <span style={{ fontSize: 16 }}>สถานะห้อง</span>
-                  <span style={{ fontSize: 13.5, fontWeight: 600 }} className={r.active ? "tone-ok" : "muted"}>
+              <div className="kv last">
+                <span className="k-icon"><Icon name="pin" /></span>
+                <span className="kv-main">
+                  <span>สถานะห้อง</span>
+                  <span className={`sub ${r.active ? "tone-ok" : "muted"}`}>
                     {r.active ? "ใช้งานอยู่ เลือกเป็นห้องปลายทางได้" : "ปิดการใช้งาน เลือกเป็นห้องปลายทางไม่ได้"}
                   </span>
                 </span>

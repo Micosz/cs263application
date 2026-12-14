@@ -43,7 +43,7 @@ export default async function OutboxPage() {
               <p style={{ marginTop: 6, fontWeight: 600 }}>{flex?.altText}</p>
               <p className="meta" style={{ marginTop: 4 }}>
                 ผลการส่ง: <b className={n.status === "sent" ? "tone-ok" : n.status === "failed" ? "tone-err" : "tone-warn"}>{n.status}</b>
-                {n.error ? ` · ${n.error}` : ""} · ครั้งที่ส่ง {n.attempts} · LINE userId {toLine ?? "-"}
+                {n.error ? `, ${n.error}` : ""}, ครั้งที่ส่ง {n.attempts}, LINE userId {toLine ?? "-"}
               </p>
               {btn?.uri ? (
                 <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>

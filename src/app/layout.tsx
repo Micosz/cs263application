@@ -16,7 +16,7 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "ระบบติดตามครุภัณฑ์", template: "%s · ระบบติดตามครุภัณฑ์" },
+  title: { default: "ระบบติดตามครุภัณฑ์", template: "%s | ระบบติดตามครุภัณฑ์" },
   description: "ระบบติดตามครุภัณฑ์ สาขาวิชาวิทยาการคอมพิวเตอร์ มหาวิทยาลัยธรรมศาสตร์",
   icons: { icon: "/tu-seal.png" },
 };

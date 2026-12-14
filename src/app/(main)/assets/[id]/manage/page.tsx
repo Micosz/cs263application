@@ -1,3 +1,4 @@
+import { AssetLabel } from "@/components/AssetLabel";
 import { StateCard, TopBar } from "@/components/bits";
 import { requireUser } from "@/lib/auth";
 import { AppError } from "@/lib/errors";
@@ -59,11 +60,9 @@ export default async function ManagePage({
   return (
     <ManageFlow
       me={{ id: user.id, fullName: user.fullName, avatarBg: user.avatarBg, avatarFg: user.avatarFg }}
+      label={<AssetLabel asset={{ code: d.asset.code, name: d.asset.name, type: d.asset.typeKey }} />}
       asset={{
         id: d.asset.id,
-        code: d.asset.code,
-        name: d.asset.name,
-        type: d.asset.typeKey,
         roomId: d.room.id,
         roomCode: d.room.code,
       }}

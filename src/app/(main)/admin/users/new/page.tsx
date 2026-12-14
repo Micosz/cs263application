@@ -11,7 +11,7 @@ export default async function NewUserPage() {
   return (
     <>
       <TopBar title="เพิ่มผู้ใช้" close="/admin/users" />
-      <div className="content narrow" style={{ display: "flex", flexDirection: "column", flex: "1 0 auto" }}>
+      <div className="content narrow fill">
         <UserForm departments={departments.map((d) => ({ id: d.id, name: d.name }))} />
       </div>
     </>

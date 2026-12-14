@@ -35,7 +35,7 @@ export default async function EditRoundPage({ params }: { params: Promise<{ id: 
           initial={{ name: round.name, startsAt: toBangkokInput(round.startsAt), endsAt: toBangkokInput(round.endsAt) }}
         />
         {round.reviewCount > 0 ? (
-          <p className="note" style={{ margin: "12px 4px 0", fontSize: 14 }}>
+          <p className="note" style={{ margin: "12px 0 0", fontSize: 14 }}>
             <Icon name="info" size={18} />
             <span>รอบนี้มีผลทบทวนแล้ว {round.reviewCount} รายการ ตั้งวันเวลาปิดรอบก่อนผลล่าสุดไม่ได้ และลบรอบนี้ไม่ได้</span>
           </p>

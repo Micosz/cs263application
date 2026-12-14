@@ -56,15 +56,17 @@ export function LiffEntry({ liffId, target }: { liffId: string; target: string }
   }, [liffId, target]);
 
   return (
-    <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, padding: 24, background: "#fff", textAlign: "center" }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/tu-seal.png" alt="" width={56} height={56} />
-      <p role="status" style={{ fontSize: 16 }}>{msg}</p>
-      {failed ? (
-        <a className="btn secondary" style={{ flex: "none", minWidth: 220 }} href={`/login?next=${encodeURIComponent(target)}`}>
-          เข้าสู่ระบบผ่านเว็บแทน
-        </a>
-      ) : null}
+    <div className="entry">
+      <main className="entry-wait">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/tu-seal.png" alt="" width={64} height={64} />
+        <p role="status">{msg}</p>
+        {failed ? (
+          <a className="btn secondary" style={{ flex: "none", minWidth: 220 }} href={`/login?next=${encodeURIComponent(target)}`}>
+            เข้าสู่ระบบผ่านเว็บแทน
+          </a>
+        ) : null}
+      </main>
     </div>
   );
 }
