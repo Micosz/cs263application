@@ -3,6 +3,7 @@ import { Avatar, PageHead } from "@/components/bits";
 import { Icon } from "@/components/Icon";
 import { requireUser } from "@/lib/auth";
 import { isLineLoginConfigured } from "@/lib/line/config";
+import { isAdmin } from "@/services/permissions";
 import { listMyAssets } from "@/services/queries";
 import { LineManage, LogoutButton, Prefs } from "./AccountClient";
 
@@ -49,6 +50,16 @@ export default async function AccountPage({
             <span style={{ fontSize: 14.5 }} className="muted">{rows.length} รายการ</span>
             <Icon name="chevronRight" size={18} color="#6B6B75" />
           </Link>
+          {isAdmin(user) ? (
+            <Link href="/admin" className="kv" style={{ color: "inherit", textDecoration: "none", minHeight: 56 }}>
+              <span className="k-icon" style={{ width: "auto" }}><Icon name="wrench" /></span>
+              <span style={{ flex: 1, display: "flex", flexDirection: "column", lineHeight: 1.4 }}>
+                <span style={{ fontSize: 16 }}>ผู้ดูแลระบบ</span>
+                <span style={{ fontSize: 13.5 }} className="muted">จัดการผู้ใช้ ออกรหัสเชื่อม LINE และดูบันทึกการทำงาน</span>
+              </span>
+              <Icon name="chevronRight" size={18} color="#6B6B75" />
+            </Link>
+          ) : null}
           <Link href="/account/history" className="kv" style={{ color: "inherit", textDecoration: "none", minHeight: 56 }}>
             <span className="k-icon" style={{ width: "auto" }}><Icon name="clock" /></span>
             <span style={{ flex: 1, display: "flex", flexDirection: "column", lineHeight: 1.4 }}>

@@ -280,7 +280,36 @@ export const sessions = pgTable(
   (t) => [index("sessions_user_idx").on(t.userId)],
 );
 
+/**
+ * บันทึกการทำงานของผู้ดูแลระบบ (append-only) ว่าใครทำอะไรกับอะไร เมื่อไร
+ * ใช้ร่วมกันทุกหน้าแอดมิน: เขียนผ่าน logAdminAction() ใน transaction เดียวกับการเปลี่ยนแปลง
+ * ห้ามเก็บความลับ เช่น รหัสเชื่อมบัญชี
+ */
+export const adminAuditLog = pgTable(
+  "admin_audit_log",
+  {
+    id: serial("id").primaryKey(),
+    /** ผู้ดูแลระบบที่ทำรายการ (null = สคริปต์บนเซิร์ฟเวอร์ เช่น make-admin, link-code) */
+    actorId: uuid("actor_id").references(() => users.id),
+    /** รหัสการกระทำ เช่น user.create, user.link_code (ป้ายภาษาไทยอยู่ที่ src/services/audit.ts) */
+    action: text("action").notNull(),
+    /** ชนิดของสิ่งที่ถูกแก้ เช่น user, room, asset, review_round */
+    targetType: text("target_type").notNull(),
+    targetId: text("target_id"),
+    /** ชื่อที่อ่านได้ของสิ่งที่ถูกแก้ ณ ตอนทำรายการ เช่น "คุณอารีย์ สุขใจ (aree.s)" */
+    targetLabel: text("target_label").notNull().default(""),
+    /** รายละเอียดเพิ่มเติม เช่น ค่าก่อน/หลังแก้ */
+    details: jsonb("details"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("admin_audit_log_created_idx").on(t.createdAt),
+    index("admin_audit_log_target_idx").on(t.targetType, t.targetId, t.createdAt),
+  ],
+);
+
 export type User = typeof users.$inferSelect;
 export type Asset = typeof assets.$inferSelect;
 export type Room = typeof rooms.$inferSelect;
 export type TransferRequest = typeof transferRequests.$inferSelect;
+export type AdminAuditLog = typeof adminAuditLog.$inferSelect;
