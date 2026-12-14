@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { liffDestination } from "@/lib/liff-path";
 
 /**
  * จุดเข้า LIFF: LINE เปิด https://liff.line.me/{LIFF_ID}/requests/123
@@ -15,9 +16,7 @@ export function LiffEntry({ liffId, target }: { liffId: string; target: string }
     let cancelled = false;
     (async () => {
       // liff.state = path ที่ต่อท้าย LIFF URL (ใช้กรณี SDK ยังไม่ redirect รอบสอง)
-      const params = new URLSearchParams(window.location.search);
-      const state = params.get("liff.state");
-      const dest = state && state.startsWith("/") && !/^\/[/\\]/.test(state) && !/^\/liff(\/|\?|$)/.test(state) ? state : target;
+      const dest = liffDestination(window.location.search, target);
       if (!liffId) {
         window.location.replace(`/login?next=${encodeURIComponent(dest)}`);
         return;

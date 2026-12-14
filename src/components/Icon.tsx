@@ -1,5 +1,5 @@
-// ไอคอนเส้นจากดีไซน์ (stroke 24×24)
-const PATHS = {
+// ไอคอนเส้นจากดีไซน์ (stroke 24×24) ใช้ในเว็บและในรูป Rich menu ของ LINE (scripts/rich-menu/render-image.ts)
+export const ICON_PATHS = {
   home: "M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z",
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5",
   box: "M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",
@@ -24,7 +24,7 @@ const PATHS = {
   refresh: "M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5",
 } as const;
 
-export type IconName = keyof typeof PATHS;
+export type IconName = keyof typeof ICON_PATHS;
 
 export function Icon({
   name,
@@ -53,7 +53,7 @@ export function Icon({
       role={label ? "img" : undefined}
       aria-label={label}
     >
-      <path d={PATHS[name]} />
+      <path d={ICON_PATHS[name]} />
     </svg>
   );
 }
