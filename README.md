@@ -25,7 +25,7 @@
 |---|---|
 | 📄 **รายงานปลายภาค** | [PDF](docs/report/5_finalProject_report.pdf) · [Word](docs/report/5_finalProject_report.docx) |
 | 📄 รายงานกลางภาค | [PDF](docs/report/%E0%B8%A0%E0%B8%B2%E0%B8%84%E0%B8%9E%E0%B8%B4%E0%B9%80%E0%B8%A8%E0%B8%A9_5_midProject_report.pdf) · [Word ส่วนที่ 1](docs/report/CS263_Report_Part1.docx) |
-| 🎞️ สไลด์ | [เปิดบนเว็บ](https://cs263application.vercel.app/slides) · [ไฟล์ HTML](public/slides/index.html) · [PDF กลางภาค](docs/slides/%E0%B8%A0%E0%B8%B2%E0%B8%84%E0%B8%9E%E0%B8%B4%E0%B9%80%E0%B8%A8%E0%B8%A9_5_midProject_slide.pdf) |
+| 🎞️ สไลด์ | [เปิดบนเว็บ](https://cs263application.vercel.app/slides), [ไฟล์ HTML](public/slides/index.html), [**PDF ปลายภาค**](docs/slides/%E0%B8%A0%E0%B8%B2%E0%B8%84%E0%B8%9E%E0%B8%B4%E0%B9%80%E0%B8%A8%E0%B8%A9_5_finalProject_slide.pdf), [PDF กลางภาค](docs/slides/%E0%B8%A0%E0%B8%B2%E0%B8%84%E0%B8%9E%E0%B8%B4%E0%B9%80%E0%B8%A8%E0%B8%A9_5_midProject_slide.pdf) |
 | 🧩 แผนภาพ | [Part 1](docs/report/diagrams/Part1) (Context, Feature Tree, BOM, ก้างปลา) · [Part 2](docs/report/diagrams/Part2) (Architecture, ERD, Use Case) |
 | 🎨 ดีไซน์หน้าจอ | [ภาพจาก Figma](docs/figma) |
 | 📝 การบ้าน | [Homework 1](docs/homework) (UCD, PUC, UCS) |
