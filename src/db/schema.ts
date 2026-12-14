@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   index,
   integer,
   jsonb,
@@ -188,12 +189,22 @@ export const assetEvents = pgTable(
   ],
 );
 
-export const reviewRounds = pgTable("review_rounds", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
-  endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
-});
+/**
+ * รอบทบทวน: ช่วงเวลาแบบครึ่งเปิด [starts_at, ends_at) คือเปิดตั้งแต่ starts_at และปิดเมื่อถึง ends_at
+ * รอบต่อกันพอดีได้ (รอบหนึ่งปิดเวลาเดียวกับที่อีกรอบเปิด) แต่ซ้อนกันไม่ได้
+ * กันซ้อนด้วย exclusion constraint review_rounds_no_overlap (GiST บน tstzrange) ที่เขียนเพิ่มเองในไฟล์ migration
+ * เพราะ drizzle-kit ยังสร้าง EXCLUDE ไม่ได้
+ */
+export const reviewRounds = pgTable(
+  "review_rounds",
+  {
+    id: serial("id").primaryKey(),
+    name: text("name").notNull(),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [check("review_rounds_range_ck", sql`${t.endsAt} > ${t.startsAt}`)],
+);
 
 export const reviews = pgTable(
   "reviews",
@@ -230,8 +241,14 @@ export const NOTIFICATION_KINDS = [
   "transfer_requested",
   "transfer_accepted",
   "transfer_rejected",
+  "review_round_opened",
+  "review_round_reminder",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
+/** แจ้งเตือนของคำขอส่งต่อ (ผูกกับ request_id) */
+export type TransferNotificationKind = Extract<NotificationKind, `transfer_${string}`>;
+/** แจ้งเตือนของรอบทบทวน (ผูกกับ round_id) */
+export type RoundNotificationKind = Extract<NotificationKind, `review_round_${string}`>;
 
 /** บันทึกผลการส่งข้อความ LINE ตามจริง */
 export const notifications = pgTable(
@@ -239,6 +256,8 @@ export const notifications = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     requestId: uuid("request_id").references(() => transferRequests.id),
+    /** รอบทบทวนของแจ้งเตือนเปิดรอบ/เตือนก่อนปิด (แถวหนึ่งผูกกับคำขอหรือรอบอย่างใดอย่างหนึ่ง) */
+    roundId: integer("round_id").references(() => reviewRounds.id),
     recipientId: uuid("recipient_id")
       .notNull()
       .references(() => users.id),
@@ -262,6 +281,9 @@ export const notifications = pgTable(
       t.kind,
       t.recipientId,
     ),
+    // หนึ่งแถวต่อ (รอบ, ประเภท, ผู้รับ) — ส่งซ้ำไม่ซ้ำคน (request_id เป็น null จึงไม่ชนกับ index ด้านบน)
+    uniqueIndex("notifications_round_kind_recipient_uq").on(t.roundId, t.kind, t.recipientId),
+    check("notifications_subject_ck", sql`num_nonnulls(${t.requestId}, ${t.roundId}) = 1`),
   ],
 );
 
@@ -313,3 +335,4 @@ export type Asset = typeof assets.$inferSelect;
 export type Room = typeof rooms.$inferSelect;
 export type TransferRequest = typeof transferRequests.$inferSelect;
 export type AdminAuditLog = typeof adminAuditLog.$inferSelect;
+export type ReviewRound = typeof reviewRounds.$inferSelect;

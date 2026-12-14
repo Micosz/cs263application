@@ -17,6 +17,11 @@ export const ADMIN_ACTION_LABELS = {
   "user.link_code": "ออกรหัสเชื่อมบัญชี LINE",
   "user.unlink_line": "ยกเลิกการเชื่อม LINE",
   "user.make_admin": "ตั้งเป็นผู้ดูแลระบบด้วยสคริปต์",
+  "round.create": "เพิ่มรอบทบทวน",
+  "round.update": "แก้ไขรอบทบทวน",
+  "round.delete": "ลบรอบทบทวน",
+  "round.notify_open": "ส่งแจ้งเตือนเปิดรอบทบทวน",
+  "round.notify_reminder": "ส่งแจ้งเตือนก่อนปิดรอบทบทวน",
 } as const satisfies Record<string, string>;
 
 export type AdminAction = keyof typeof ADMIN_ACTION_LABELS;

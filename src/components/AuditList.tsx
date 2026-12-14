@@ -5,6 +5,7 @@ import { adminActionLabel, type AdminLogRow } from "@/services/audit";
 /** ลิงก์ไปหน้าของสิ่งที่ถูกแก้ หน้าแอดมินส่วนอื่นเพิ่มชนิดใหม่ได้ เช่น room: (id) => `/admin/rooms/${id}` */
 const TARGET_HREF: Record<string, (id: string) => string> = {
   user: (id) => `/admin/users/${id}`,
+  review_round: (id) => `/admin/rounds/${id}`,
 };
 
 const FIELD_LABELS: Record<string, string> = {
@@ -13,6 +14,9 @@ const FIELD_LABELS: Record<string, string> = {
   position: "ตำแหน่ง",
   departmentId: "สาขา",
   role: "บทบาท",
+  name: "ชื่อ",
+  startsAt: "เริ่ม",
+  endsAt: "ปิดรอบ",
 };
 const ROLE_TEXT: Record<string, string> = { staff: "บุคลากร", admin: "ผู้ดูแลระบบ" };
 
@@ -34,9 +38,23 @@ function describeDetails(row: AdminLogRow): string | null {
     parts.push(`ออกจากระบบ ${d.sessionsEnded} อุปกรณ์`);
   }
   if (typeof d.expiresAt === "string") parts.push(`ใช้ได้ถึง ${fmtDate(new Date(d.expiresAt))}`);
+  // รอบทบทวน: ช่วงเวลาตอนเพิ่ม/ลบ (เก็บเป็นข้อความเวลาไทยแล้ว) และสรุปผลการส่งแจ้งเตือน
+  if (!d.changes && typeof d.startsAt === "string" && typeof d.endsAt === "string") {
+    parts.push(`${d.startsAt} ถึง ${d.endsAt}`);
+  }
+  if (typeof d.recipients === "number") {
+    const n = (k: string) => (typeof d[k] === "number" ? (d[k] as number) : 0);
+    parts.push(
+      `ผู้รับ ${n("recipients")} คน: ส่งสำเร็จ ${n("sent")}, ไม่สำเร็จ ${n("failed")}, ข้าม ${n("skipped")}` +
+        (n("alreadySent") ? `, ได้รับก่อนหน้าแล้ว ${n("alreadySent")}` : ""),
+    );
+  }
   if (d.via === "script") parts.push("ผ่านสคริปต์");
+  if (d.via === "cron") parts.push("งานอัตโนมัติรายวัน");
   return parts.length ? parts.join(", ") : null;
 }
+
+const isCron = (r: AdminLogRow) => (r.details as { via?: unknown } | null)?.via === "cron";
 
 /** บันทึกการทำงานของผู้ดูแลระบบ: ใคร ทำอะไร กับอะไร เมื่อไร (จัดกลุ่มตามวัน) */
 export function AuditList({
@@ -68,7 +86,7 @@ export function AuditList({
                 <div key={r.id} className="history-row">
                   <time dateTime={r.createdAt.toISOString()}>{fmtTime(r.createdAt)}</time>
                   <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-                    <b>{r.actor?.fullName ?? "สคริปต์บนเซิร์ฟเวอร์"}</b> {adminActionLabel(r.action)}
+                    <b>{r.actor?.fullName ?? (isCron(r) ? "ระบบอัตโนมัติ" : "สคริปต์บนเซิร์ฟเวอร์")}</b> {adminActionLabel(r.action)}
                     {showTarget && r.targetLabel ? (
                       <>
                         {" "}

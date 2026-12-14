@@ -1,3 +1,4 @@
+import { fmtDateTime, fmtNumber } from "@/lib/format";
 import type { LineMessage } from "./messaging";
 
 /** ข้อมูลที่ข้อความแจ้งเตือนใช้ (ดึงจากคำขอในฐานข้อมูล) */
@@ -143,6 +144,74 @@ export function transferRejectedMessage(
       ],
       // label ปุ่มสั้นไว้ไม่เกิน 20 ตัวอักษร (ข้อจำกัดที่เข้มที่สุดของ LINE action label)
       footer: [button("ส่งต่อให้คนอื่น", opts.manageUrl)],
+    }),
+  };
+}
+
+/** ข้อมูลรอบทบทวนของผู้รับหนึ่งคน (นับเฉพาะครุภัณฑ์ที่ต้องทบทวนที่ผู้รับเป็นผู้รับผิดชอบ) */
+export type ReviewRoundMessageData = {
+  roundName: string;
+  /** เวลาปิดรอบ (รอบเปิดถึงก่อนเวลานี้) */
+  endsAt: Date;
+  /** จำนวนที่รับผิดชอบทั้งหมด */
+  total: number;
+  /** จำนวนที่ยังไม่ได้ทบทวนในรอบนี้ */
+  remaining: number;
+};
+
+/** แจ้งผู้รับผิดชอบว่าเปิดรอบทบทวนแล้ว พร้อมปุ่ม "เริ่มทบทวน" ที่เปิด /review (ผ่าน LIFF) */
+export function reviewRoundOpenedMessage(d: ReviewRoundMessageData, opts: { reviewUrl: string }): LineMessage {
+  const end = fmtDateTime(d.endsAt);
+  const name = clip(d.roundName, 100);
+  return {
+    type: "flex",
+    altText: clip(`เปิดรอบทบทวนครุภัณฑ์แล้ว (${name}) คุณรับผิดชอบ ${fmtNumber(d.total)} รายการ ทบทวนได้ถึง ${end}`, 400),
+    contents: bubble({
+      body: [
+        { type: "text", text: "รอบทบทวน", weight: "bold", size: "sm", color: C.red },
+        { type: "text", text: "เปิดรอบทบทวนครุภัณฑ์แล้ว", weight: "bold", size: "md", wrap: true },
+        { type: "text", text: name, size: "sm", color: C.muted, wrap: true },
+        { type: "separator", margin: "md" },
+        row("ของคุณ", `${fmtNumber(d.total)} รายการ`),
+        ...(d.remaining < d.total ? [row("ทบทวนแล้ว", `${fmtNumber(d.total - d.remaining)} รายการ`)] : []),
+        row("ปิดรอบ", end),
+        {
+          type: "text",
+          text: "ตรวจว่าเครื่องยังอยู่และใช้งานได้ แล้วบันทึกผลทีละรายการ",
+          size: "sm",
+          color: C.muted,
+          wrap: true,
+          margin: "md",
+        },
+      ],
+      footer: [button("เริ่มทบทวน", opts.reviewUrl)],
+    }),
+  };
+}
+
+/** เตือนก่อนปิดรอบ เฉพาะคนที่ยังทบทวนไม่ครบ พร้อมจำนวนที่เหลือ */
+export function reviewRoundReminderMessage(d: ReviewRoundMessageData, opts: { reviewUrl: string }): LineMessage {
+  const end = fmtDateTime(d.endsAt);
+  const name = clip(d.roundName, 100);
+  return {
+    type: "flex",
+    altText: clip(`เหลืออีก ${fmtNumber(d.remaining)} รายการที่ยังไม่ได้ทบทวน (${name}) ปิดรอบ ${end}`, 400),
+    contents: bubble({
+      body: [
+        { type: "text", text: "ใกล้ปิดรอบทบทวน", weight: "bold", size: "sm", color: C.red },
+        {
+          type: "text",
+          text: `เหลืออีก ${fmtNumber(d.remaining)} รายการที่ยังไม่ได้ทบทวน`,
+          weight: "bold",
+          size: "md",
+          wrap: true,
+        },
+        { type: "text", text: name, size: "sm", color: C.muted, wrap: true },
+        { type: "separator", margin: "md" },
+        row("ทบทวนแล้ว", `${fmtNumber(d.total - d.remaining)} จาก ${fmtNumber(d.total)} รายการ`),
+        row("ปิดรอบ", end),
+      ],
+      footer: [button("ทบทวนต่อ", opts.reviewUrl)],
     }),
   };
 }

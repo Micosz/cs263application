@@ -85,6 +85,12 @@ npm run dev
   - รหัสเชื่อมบัญชีแสดงครั้งเดียว เก็บเฉพาะ SHA-256 อายุ 7 วัน ออกใหม่แล้วรหัสเดิมใช้ไม่ได้ ผู้ใช้ที่ปิดการใช้งานออกรหัสไม่ได้
   - ยกเลิกการเชื่อม LINE ของผู้ใช้คนอื่น (เช่นผูกผิดคน) จะลบ session ของผู้ใช้นั้นด้วย
   - ทุกการเปลี่ยนแปลงบันทึกใน `admin_audit_log` (ใคร ทำอะไร กับใคร/อะไร เมื่อไร ค่าก่อน/หลัง) ใน transaction เดียวกัน ไม่บันทึกตัวรหัสเชื่อมบัญชี สคริปต์บันทึกด้วย `actor_id = null`
+- **รอบทบทวน (`/admin/rounds`):** ผู้ดูแลระบบเพิ่ม/แก้ไขรอบ (ชื่อ, เริ่ม, ปิดรอบ) ช่องวันเวลาเป็นเวลาไทยเสมอ (`src/lib/bangkok-time.ts`)
+  - ช่วงเวลาแบบครึ่งเปิด `[starts_at, ends_at)` คือเปิดตั้งแต่เวลาเริ่มและปิดเมื่อถึงเวลาปิดรอบ (`getActiveRound`) รอบต่อกันพอดีได้แต่ซ้อนกันไม่ได้ กันด้วย exclusion constraint `review_rounds_no_overlap` ในฐานข้อมูล (คำขอพร้อมกันผ่านได้รอบเดียว) และตรวจก่อนเพื่อบอกชื่อรอบที่ชน (409)
+  - รอบที่เริ่มแล้วหรือมีผลทบทวนแล้ว เปลี่ยนวันเริ่มไม่ได้ (ผลทบทวนและแจ้งเตือนผูกกับรอบแล้ว) แก้ชื่อและเวลาปิดรอบได้ (ขยายหรือปิดก่อนกำหนด) แต่ปิดก่อนผลทบทวนล่าสุดไม่ได้ ลบได้เฉพาะรอบที่ยังไม่เริ่มและยังไม่มีผลทบทวน/แจ้งเตือน
+  - ครุภัณฑ์ที่ต้องทบทวนกำหนดที่เดียวใน `reviewableAssets()` (`src/services/rounds.ts`) ใช้ทั้งนับความคืบหน้า (ทั้งหมด / ตามผู้รับผิดชอบ / ตามห้อง ตามผู้รับผิดชอบและห้องปัจจุบัน) และเลือกผู้รับแจ้งเตือน
+  - แจ้งเตือนเปิดรอบส่งถึงผู้ใช้ที่ใช้งานอยู่ซึ่งรับผิดชอบครุภัณฑ์ที่ต้องทบทวน เตือนก่อนปิด (เหลือไม่เกิน 7 วัน) เฉพาะคนที่ยังไม่ครบ ข้ามคนที่ยังไม่เชื่อม LINE หรือปิด `notify_review` หนึ่งแถว `notifications` ต่อ (รอบ, ประเภท, ผู้รับ) กดซ้ำ/cron ซ้ำไม่ส่งซ้ำคนที่ได้รับแล้ว ส่งพร้อมกันครั้งละ 5 คน
+  - ส่งเมื่อผู้ดูแลระบบกดปุ่มในหน้ารอบ (เฉพาะรอบที่เปิดอยู่) หรืองานรายวัน `GET /api/cron/review-rounds` (Vercel Cron 01:00 UTC = 08:00 น. ต้องตั้ง `CRON_SECRET`) รอบที่ตั้งเวลาเริ่มย้อนหลังหรือเริ่มระหว่างวันจะถูกแจ้งเมื่อกดปุ่มหรือเมื่อ cron รันครั้งถัดไป
 - **LINE ส่งไม่สำเร็จ:** คำขอยังอยู่ ผู้รับเปิดจากเมนู “คำขอ” บนเว็บได้ ผลจริงเก็บใน `notifications` (`sent` / `failed` + HTTP status + ข้อความ error / `skipped` + เหตุผล) ผู้ส่งกด “ส่งแจ้งเตือนอีกครั้ง” ได้ (ใช้ `X-Line-Retry-Key` เดิม)
 
 ## 4. โครงสร้างและการจับคู่กับดีไซน์
@@ -102,12 +108,13 @@ npm run dev
 | 13 บัญชี | `/account` | `src/app/(main)/(tabs)/account/` |
 | ผู้ดูแลระบบ (ไม่มีในดีไซน์) | `/admin` | `src/app/(main)/admin/page.tsx` |
 | ผู้ใช้: รายชื่อ, เพิ่ม, รายละเอียด/แก้ไข | `/admin/users`, `/admin/users/new`, `/admin/users/[id]` | `src/app/(main)/admin/users/` |
+| รอบทบทวน: รายการ, เพิ่ม, ความคืบหน้า + แจ้งเตือน, แก้ไข | `/admin/rounds`, `/admin/rounds/new`, `/admin/rounds/[id]`, `/admin/rounds/[id]/edit` | `src/app/(main)/admin/rounds/` |
 | W1 เชื่อมบัญชี | `/link` | `src/app/link/` |
 | จุดเข้า LIFF | `/liff/...` | `src/app/liff/[[...path]]/` |
-| L2/L3 ข้อความในแชท | Flex Message | `src/lib/line/flex.ts` |
+| L2/L3 ข้อความในแชท, แจ้งเปิดรอบ/เตือนก่อนปิดรอบทบทวน | Flex Message | `src/lib/line/flex.ts` |
 
-- ชั้นข้อมูล: `src/db/schema.ts` (ตาราง), `src/services/commands.ts` (เขียน + ตรวจสิทธิ์), `src/services/queries.ts` (อ่าน), `src/services/notify.ts` (ส่ง LINE + บันทึกผล), `src/services/admin.ts` (จัดการผู้ใช้), `src/services/audit.ts` (บันทึกแอดมิน `logAdminAction()` / `listAdminLog()`)
-- API: `src/app/api/**/route.ts` — `POST /api/assets/[id]/move`, `POST /api/transfers`, `POST /api/transfers/[id]/{accept,reject,cancel,notify}`, `POST /api/reviews`, `/api/auth/*`, `POST /api/line/webhook`, `POST /api/admin/users`, `POST /api/admin/users/[id]` (แก้ไข/บทบาท), `POST /api/admin/users/[id]/{active,link-code,unlink-line}`
+- ชั้นข้อมูล: `src/db/schema.ts` (ตาราง), `src/services/commands.ts` (เขียน + ตรวจสิทธิ์), `src/services/queries.ts` (อ่าน), `src/services/notify.ts` (ส่ง LINE + บันทึกผล), `src/services/admin.ts` (จัดการผู้ใช้), `src/services/rounds.ts` (รอบทบทวน + ความคืบหน้า), `src/services/round-notify.ts` (แจ้งเตือนรอบทบทวน + งานรายวัน), `src/services/audit.ts` (บันทึกแอดมิน `logAdminAction()` / `listAdminLog()`)
+- API: `src/app/api/**/route.ts` — `POST /api/assets/[id]/move`, `POST /api/transfers`, `POST /api/transfers/[id]/{accept,reject,cancel,notify}`, `POST /api/reviews`, `/api/auth/*`, `POST /api/line/webhook`, `POST /api/admin/users`, `POST /api/admin/users/[id]` (แก้ไข/บทบาท), `POST /api/admin/users/[id]/{active,link-code,unlink-line}`, `POST /api/admin/rounds`, `POST /api/admin/rounds/[id]` (แก้ไข), `POST /api/admin/rounds/[id]/{notify,delete}`, `GET /api/cron/review-rounds` (Vercel Cron)
 - หน้าแอดมินส่วนใหม่: เพิ่มหน้าใต้ `src/app/(main)/admin/` เรียก `requireAdmin()` ทุกหน้า, API เรียก `requireApiAdmin()`, service เรียก `assertAdmin()` และ `logAdminAction(tx, actor, action, target, details)` ใน transaction เดียวกัน แล้วเพิ่มเมนูใน `sections` ของ `/admin` และป้ายการกระทำใน `ADMIN_ACTION_LABELS` (แสดงบันทึกด้วย `src/components/AuditList.tsx`)
 - มือถือ: เลย์เอาต์ตามดีไซน์ 390px, เมนูล่าง, แถบปุ่มยืนยันติดล่างและขยับขึ้นเหนือคีย์บอร์ด (`KeyboardInset` + `interactive-widget=resizes-content`)
 - คอม (≥1024px): เมนูด้านข้าง, ตารางหลายคอลัมน์ในหน้าครุภัณฑ์ทั้งหมด, รายละเอียดคู่ประวัติ, คำขอ “ถึงฉัน/ที่ฉันส่ง” คู่กัน, ตัวเลือกคน/ห้องเป็นกล่องกลางจอ
@@ -116,7 +123,7 @@ npm run dev
 
 - **เข้าสู่ระบบ:** ดีไซน์หน้า 01/W1 ใช้ชื่อผู้ใช้+รหัสผ่าน TU แต่ระบบนี้ไม่ได้เชื่อมระบบรหัสผ่านของมหาวิทยาลัย จึงใช้ LINE Login + **รหัสเชื่อมบัญชีแบบใช้ครั้งเดียว** ที่ผู้ดูแลระบบออกจากหน้า `/admin/users` (หรือ `npm run link-code`) แทนรหัสผ่าน ใช้ได้เฉพาะบุคลากรที่ผู้ดูแลระบบเพิ่มไว้ ไม่มีโหมดเปิดให้คนนอกสมัครเอง (ถ้าภายหลังได้ TU SSO ให้แทนที่ `src/services/account.ts#linkWithCode`)
 - หน้าต่าง LINE W2–W4 ใช้หน้าเว็บเดียวกัน (ปรับตามจอ) แทนหน้าแยก, ปุ่มในข้อความแจ้งเตือนใช้คำว่า “ดูคำขอ”
-- ยังไม่มีหน้าแอดมินสำหรับห้อง/ครุภัณฑ์/รอบทบทวน (จัดการผ่านฐานข้อมูลหรือสคริปต์) และยังไม่มีหน้าจัดการสาขา (`make-admin` สร้างสาขาแรกให้ถ้ายังไม่มี) และยังไม่ส่งแจ้งเตือนเปิดรอบทบทวน
+- ยังไม่มีหน้าแอดมินสำหรับห้อง/ครุภัณฑ์ (จัดการผ่านฐานข้อมูลหรือสคริปต์) และยังไม่มีหน้าจัดการสาขา (`make-admin` สร้างสาขาแรกให้ถ้ายังไม่มี)
 - **Rich menu:** เมนู 6 ช่องใต้แชท OA ตามดีไซน์ สร้างด้วย `npm run line:rich-menu` (ช่องและลิงก์อยู่ที่ `src/lib/line/rich-menu.ts` รูปที่ `scripts/rich-menu/rich-menu.png` ขั้นตอนใน [LINE_SETUP.md](LINE_SETUP.md) หัวข้อ Rich menu) ใช้รูปขนาด Large 2500×1686 แทนสัดส่วนเตี้ยในดีไซน์เพื่อให้ช่องกดง่ายและอัปโหลดใน OA Manager ได้ ส่วนเมนูสำหรับผู้ที่ยังไม่เชื่อมบัญชีในดีไซน์ (“เชื่อมบัญชีกับระบบ / ใช้ทำอะไร”) ยังไม่ได้ทำ ทุกคนเห็นเมนู 6 ช่องเดียวกัน (ผู้ที่ยังไม่เชื่อมบัญชีกดแล้วจะเข้าหน้าเชื่อมบัญชีก่อน)
 
 ---
@@ -191,6 +198,7 @@ Project → **Settings → Environment Variables** (เลือก Production �
 | `NEXT_PUBLIC_LIFF_ID` | LIFF ID | public — ต้อง redeploy หลังแก้ |
 | `LINE_MESSAGING_CHANNEL_ACCESS_TOKEN` | จาก Messaging API channel | server, ลับ |
 | `LINE_MESSAGING_CHANNEL_SECRET` | จาก Messaging API channel | server, ลับ |
+| `CRON_SECRET` | ค่าสุ่มใหม่ ≥ 32 ตัว (Production เท่านั้นก็พอ) | server, ลับ — เปิดงานแจ้งเตือนรอบทบทวนอัตโนมัติ (ดู 6.5) ไม่ตั้ง = ปิด |
 
 สร้างค่าสุ่ม:
 
@@ -218,3 +226,15 @@ DATABASE_URL="postgres://...unpooled..." npm run link-code -- <ชื่อผ�
 
 5. หลังจากนั้นเพิ่มบุคลากรจริงและออกรหัสให้แต่ละคนจากหน้า **ผู้ดูแลระบบ → ผู้ใช้และการเชื่อม LINE** (`/admin/users`) ได้เลย ไม่ต้องใช้ `DATABASE_URL` ของ production อีก
 6. ถ้าเคย `db:seed` ฐานข้อมูลจริงไว้ เมื่อมีผู้ใช้จริงแล้วให้ **ปิดการใช้งานผู้ใช้ตัวอย่าง** (`aree.s`, `boonmee.k`, `kanda.w` ฯลฯ) ที่หน้า `/admin/users` หรือล้างข้อมูลตัวอย่างออก และถ้า LINE ของใครผูกกับผู้ใช้ตัวอย่างอยู่ ให้กด “ยกเลิกการเชื่อม LINE” ของผู้ใช้ตัวอย่างนั้นก่อน แล้วออกรหัสให้บัญชีจริง
+
+### 6.5 งานแจ้งเตือนรอบทบทวนอัตโนมัติ (Vercel Cron)
+
+`vercel.json` ตั้งให้ Vercel เรียก `GET /api/cron/review-rounds` วันละครั้งเวลา `0 1 * * *` (UTC) = ประมาณ 08:00 น. เวลาไทย (แพ็กเกจ Hobby รันวันละครั้งได้ และอาจคลาดเคลื่อนภายในชั่วโมงนั้น) งานนี้แจ้งเปิดรอบที่เปิดอยู่ให้คนที่ยังไม่ได้รับ และเมื่อเหลือไม่เกิน 7 วันก่อนปิดรอบ จะเตือนคนที่ยังทบทวนไม่ครบ
+
+1. สร้างค่าสุ่ม (คำสั่งเดียวกับ `SESSION_SECRET`) แล้วใส่เป็น `CRON_SECRET` ใน Project → Settings → Environment Variables (Production) → Redeploy
+2. Vercel จะส่ง `Authorization: Bearer <CRON_SECRET>` ให้เอง ไม่ตั้ง = งานปิดอยู่ (ตอบ 503) secret ไม่ตรง = 401 ยังกดส่งจากหน้า `/admin/rounds/<id>` ได้เสมอ
+3. **ตรวจผล:** Project → Settings → **Cron Jobs** ต้องเห็น `/api/cron/review-rounds` กด **Run** เพื่อลองทันที แล้วดูผลที่หน้ารอบ (หัวข้อ “ผลการส่งแจ้งเตือน” และ “บันทึกของรอบนี้” ซึ่งแสดงผู้ทำเป็น “ระบบอัตโนมัติ”) หรือเรียกเอง
+
+```bash
+curl -H "Authorization: Bearer <CRON_SECRET>" https://<โปรเจกต์>.vercel.app/api/cron/review-rounds
+```
