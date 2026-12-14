@@ -1,3 +1,4 @@
+import { AssetLabel } from "@/components/AssetLabel";
 import { StateCard, TopBar } from "@/components/bits";
 import { requireUser } from "@/lib/auth";
 import { fmtDate } from "@/lib/format";
@@ -49,6 +50,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
     roomCode: r.roomCode,
     result: r.reviewResult,
     note: r.reviewNote,
+    label: <AssetLabel asset={r} />,
   }));
   return <ReviewFlow items={items} startId={start.id} startRoom={picked ? picked.roomCode : null} />;
 }

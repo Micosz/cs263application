@@ -23,6 +23,7 @@
   "dependencies": {
     "@line/liff": "^2.31.2",
     "drizzle-orm": "^0.45.4",
+    "jsbarcode": "^3.12.3",
     "next": "16.4.5",
     "pg": "^8.23.1",
     "react": "19.3.0",

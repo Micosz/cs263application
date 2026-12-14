@@ -119,7 +119,7 @@ export function UserForm({
       </label>
       <div className="field" role="radiogroup" aria-label="บทบาท">
         <span>บทบาท</span>
-        <div className="seg tall">
+        <div className="seg choice">
           {ROLE_OPTIONS.map(([id, label]) => (
             <button
               key={id}
@@ -134,12 +134,12 @@ export function UserForm({
           ))}
         </div>
         {isSelf ? (
-          <p className="note" style={{ margin: "2px 4px 0", fontSize: 14 }}>
+          <p className="note" style={{ margin: "2px 0 0", fontSize: 14 }}>
             <Icon name="info" size={18} />
             <span>เปลี่ยนบทบาทของตัวเองไม่ได้ ให้ผู้ดูแลระบบคนอื่นเปลี่ยนให้</span>
           </p>
         ) : roleChanged ? (
-          <p className="note" style={{ margin: "2px 4px 0", fontSize: 14 }}>
+          <p className="note" style={{ margin: "2px 0 0", fontSize: 14 }}>
             <Icon name="info" size={18} />
             <span>
               {v.role === "admin"
@@ -156,7 +156,7 @@ export function UserForm({
         </p>
       ) : null}
       {saved ? (
-        <p className="tone-ok" role="status" style={{ margin: "0 4px", fontWeight: 600, display: "flex", gap: 6, alignItems: "center" }}>
+        <p className="tone-ok saved-msg" role="status">
           <Icon name="check" size={18} stroke={2.4} /> บันทึกแล้ว
         </p>
       ) : null}
@@ -165,10 +165,10 @@ export function UserForm({
 
   if (creating) {
     return (
-      <form onSubmit={submit} noValidate style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-        <div style={{ flex: 1, padding: "16px 16px 0" }}>
+      <form onSubmit={submit} noValidate className="fill">
+        <div className="fill-body">
           {fields}
-          <p className="note" style={{ margin: "16px 4px 0", fontSize: 14 }}>
+          <p className="note" style={{ margin: "16px 0 0", fontSize: 14 }}>
             <Icon name="info" size={18} />
             <span>เพิ่มแล้วออกรหัสเชื่อมบัญชีให้เจ้าของบัญชี เพื่อเข้าสู่ระบบด้วย LINE ครั้งแรก</span>
           </p>

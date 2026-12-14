@@ -12,7 +12,7 @@ export default async function NewAssetPage() {
   return (
     <>
       <TopBar title="เพิ่มครุภัณฑ์" close="/admin/assets" />
-      <div className="content narrow" style={{ display: "flex", flexDirection: "column", flex: "1 0 auto" }}>
+      <div className="content narrow fill">
         {ready ? (
           <AssetForm types={opts.types} rooms={opts.rooms} users={opts.users} />
         ) : (

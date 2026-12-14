@@ -92,7 +92,7 @@ export function RoomForm({
         </select>
       </label>
       {deptChanged && assetCount > 0 ? (
-        <p className="note" style={{ margin: "0 4px", fontSize: 14 }}>
+        <p className="note" style={{ fontSize: 14 }}>
           <Icon name="info" size={18} />
           <span>
             ห้องนี้มีครุภัณฑ์ {assetCount} รายการ เปลี่ยนสาขาแล้วบุคลากรของสาขาใหม่จะเห็นครุภัณฑ์ในห้องนี้แทนสาขาเดิม
@@ -115,8 +115,8 @@ export function RoomForm({
 
   if (creating) {
     return (
-      <form onSubmit={submit} noValidate style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-        <div style={{ flex: 1, padding: "16px 16px 0" }}>{fields}</div>
+      <form onSubmit={submit} noValidate className="fill">
+        <div className="fill-body">{fields}</div>
         <div className="actionbar">
           <button type="submit" className="btn" disabled={post.pending}>
             {post.pending ? "กำลังเพิ่ม…" : "เพิ่มห้อง"}

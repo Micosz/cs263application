@@ -73,7 +73,7 @@ export function RoundNotifyActions({
               {result.alreadySent ? `, ได้รับไปแล้วก่อนหน้า ${result.alreadySent}` : ""}
             </p>
             {result.failed || result.skipped ? (
-              <p className="note" style={{ margin: "0 4px 6px", fontSize: 14 }}>
+              <p className="note" style={{ margin: "0 0 6px", fontSize: 14 }}>
                 <Icon name="info" size={18} />
                 <span>ดูเหตุผลของแต่ละคนได้ในหัวข้อผลการส่งแจ้งเตือน กดส่งอีกครั้งภายหลังได้ ระบบจะลองใหม่เฉพาะคนที่ยังไม่ได้รับ</span>
               </p>
@@ -88,7 +88,7 @@ export function RoundNotifyActions({
             <p className="lead">{COPY[kind].lead(candidates[kind])}</p>
             {!messagingConfigured ? (
               <div className="alert warn" role="note" style={{ margin: "0 0 4px" }}>
-                <Icon name="warning" size={19} color="#9A3F00" />
+                <Icon name="warning" size={19} color="var(--orange)" />
                 <span>
                   <strong>ยังไม่ได้ตั้งค่า LINE Messaging API</strong>ระบบจะบันทึกทุกคนว่าข้าม (ยังไม่ส่งจริง) ตั้งค่าแล้วกดส่งอีกครั้งได้
                 </span>

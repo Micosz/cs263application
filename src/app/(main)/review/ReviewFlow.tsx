@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { Thumb, typeImg } from "@/components/bits";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Thumb } from "@/components/bits";
 import { usePost, useRefresh } from "@/components/client";
 import { Icon, type IconName } from "@/components/Icon";
 
@@ -15,15 +15,16 @@ export type ReviewItem = {
   roomCode: string;
   result: Result | null;
   note: string | null;
+  /** ฉลากครุภัณฑ์ที่ render จาก server */
+  label: ReactNode;
 };
 
 const OPTS: { id: Result; label: string; icon: IconName; color: string }[] = [
-  { id: "ok", label: "เจอ ใช้งานได้", icon: "check", color: "#2F7A3A" },
-  { id: "broken", label: "เจอ แต่ชำรุด", icon: "wrench", color: "#A14A00" },
-  { id: "missing", label: "ไม่เจอ", icon: "help", color: "#C3002F" },
+  { id: "ok", label: "เจอ ใช้งานได้", icon: "check", color: "var(--green)" },
+  { id: "broken", label: "เจอ แต่ชำรุด", icon: "wrench", color: "var(--orange)" },
+  { id: "missing", label: "ไม่เจอ", icon: "help", color: "var(--red)" },
 ];
 const RES = { ok: ["เจอ ใช้งานได้", "tone-ok"], broken: ["ชำรุด", "tone-warn"], missing: ["ไม่เจอ", "tone-err"] } as const;
-const MARK = { ok: "#2F7A3A", broken: "#A14A00", missing: "#C3002F" } as const;
 const SWIPE = 90;
 
 /**
@@ -137,14 +138,14 @@ export function ReviewFlow({ items, startId, startRoom }: { items: ReviewItem[];
         </header>
         <div className="content narrow">
           <div className="done" role="status">
-            <h2><Icon name="check" size={26} stroke={2.8} color="#2F7A3A" />ทบทวนครบแล้ว</h2>
+            <h2><Icon name="check" size={26} stroke={2.8} color="var(--green)" />ทบทวนครบแล้ว</h2>
             <p>รอบนี้คุณทบทวนครบ {items.length} จาก {items.length} รายการ ผู้ดูแลระบบเห็นผลแล้ว</p>
             <div className="card">
               {items.filter((it) => saved.includes(it.id)).map((it) => (
-                <div key={it.id} className="item" style={{ minHeight: 56 }}>
+                <div key={it.id} className="item">
                   <Thumb type={it.type} size={48} />
-                  <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 500, overflowWrap: "anywhere" }}>{it.name}</span>
-                  <span className={`status ${RES[results[it.id]][1]}`} style={{ fontSize: 14 }}>{RES[results[it.id]][0]}</span>
+                  <span className="item-body">{it.name}</span>
+                  <span className={`status ${RES[results[it.id]][1]}`}>{RES[results[it.id]][0]}</span>
                 </div>
               ))}
             </div>
@@ -169,7 +170,7 @@ export function ReviewFlow({ items, startId, startRoom }: { items: ReviewItem[];
       <header className="topbar">
         <Link href="/mine" className="icon-btn" aria-label="ย้อนกลับ"><Icon name="back" stroke={2.2} /></Link>
         <h1>ทบทวนรอบนี้</h1>
-        <span style={{ fontSize: 14.5, fontWeight: 600 }} className="muted" aria-label={`ทบทวนแล้ว ${doneCount} จาก ${items.length}`}>
+        <span className="meta" aria-label={`ทบทวนแล้ว ${doneCount} จาก ${items.length}`}>
           แล้ว {doneCount}/{items.length}
         </span>
       </header>
@@ -194,9 +195,9 @@ export function ReviewFlow({ items, startId, startRoom }: { items: ReviewItem[];
             })}
           </div>
         ) : null}
-        <div style={{ padding: "12px 16px 0", overflowX: "clip" }}>
+        <div className="review-body">
           <div
-            className={`card review-card${dx === 0 ? " snap" : ""}`}
+            className={`label-card review-card${dx === 0 ? " snap" : ""}`}
             style={{ transform: `translateX(${dx}px) rotate(${dx / 40}deg)`, opacity: 1 - Math.min(dx / 260, 0.6) }}
             onPointerDown={(e) => { drag.current = e.clientX; }}
             onPointerMove={(e) => { if (drag.current !== null) setDx(Math.max(0, e.clientX - drag.current)); }}
@@ -204,27 +205,22 @@ export function ReviewFlow({ items, startId, startRoom }: { items: ReviewItem[];
             onPointerCancel={() => { drag.current = null; setDx(0); }}
             onPointerLeave={() => { if (drag.current !== null) { drag.current = null; setDx(0); } }}
           >
-            <div style={{ height: 150, background: "var(--thumb)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={typeImg(cur.type)} alt="" width={132} height={132} draggable={false} />
-            </div>
-            <div style={{ padding: "12px 16px 14px", display: "flex", flexDirection: "column", gap: 2 }}>
-              <span style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.35, overflowWrap: "anywhere" }}>{cur.name}</span>
-              <span className="mono" style={{ fontSize: 12.5 }}>{cur.code}</span>
-              <span style={{ fontSize: 14 }} className="muted">ในทะเบียนอยู่ห้อง {cur.roomCode}</span>
+            {cur.label}
+            <div className="label-foot">
+              <span className="route">ในทะเบียนอยู่ห้อง {cur.roomCode}</span>
             </div>
           </div>
-          <div style={{ margin: "14px 4px 10px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-            <p style={{ fontSize: 16.5, fontWeight: 600 }}>เจอเครื่องนี้ที่ห้อง {cur.roomCode} ไหม</p>
+          <div className="review-ask">
+            <p>เจอเครื่องนี้ที่ห้อง {cur.roomCode} ไหม</p>
             {!was ? (
-              <button type="button" className="link-btn" style={{ color: "var(--muted)", flexShrink: 0 }} onClick={skip}>
+              <button type="button" className="link-btn quiet" style={{ flexShrink: 0 }} onClick={skip}>
                 ข้ามไปก่อน <Icon name="arrowRight" size={17} />
               </button>
             ) : (
               <span className={`status ${RES[was][1]}`}><Icon name="check" size={16} stroke={2.6} />บันทึกแล้ว</span>
             )}
           </div>
-          <div role="radiogroup" aria-label="ผลการทบทวน" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div role="radiogroup" aria-label="ผลการทบทวน" className="stack">
             {OPTS.map((o) => {
               const on = pick === o.id;
               return (
@@ -234,15 +230,11 @@ export function ReviewFlow({ items, startId, startRoom }: { items: ReviewItem[];
                   role="radio"
                   aria-checked={on}
                   onClick={() => { setPick(o.id); setToast(null); }}
-                  style={{
-                    width: "100%", minHeight: 56, padding: "0 14px 0 16px", borderRadius: 12, background: "#fff",
-                    fontSize: 16, display: "flex", alignItems: "center", gap: 12, textAlign: "left",
-                    border: on ? "2px solid #17171A" : "1px solid #D3D3DA", fontWeight: on ? 600 : 500,
-                  }}
+                  className="option"
                 >
                   <Icon name={o.icon} size={22} color={o.color} />
-                  <span style={{ flex: 1 }}>{o.label}</span>
-                  {on ? <Icon name="check" size={20} stroke={2.6} color="#17171A" /> : null}
+                  <span>{o.label}</span>
+                  {on ? <Icon name="check" size={20} stroke={2.6} color="var(--ink)" /> : null}
                 </button>
               );
             })}
@@ -267,8 +259,8 @@ export function ReviewFlow({ items, startId, startRoom }: { items: ReviewItem[];
         </div>
       </div>
       {toast && !dirty ? (
-        <div role="status" className="toast" style={{ bottom: "calc(176px + var(--safe-b) + var(--kb-inset))" }}>
-          <span style={{ flex: 1 }}>{toast}</span>
+        <div role="status" className="toast">
+          <span>{toast}</span>
           <button type="button" onClick={() => setToast(null)}>ปิด</button>
         </div>
       ) : null}
@@ -289,7 +281,7 @@ export function ReviewFlow({ items, startId, startRoom }: { items: ReviewItem[];
                 <Thumb type={it.type} size={48} />
                 <span className="mono">{it.code.split("/")[0].slice(-4)}</span>
                 {res ? (
-                  <span className="mark" style={{ background: MARK[res] }}>
+                  <span className={`mark ${res}`}>
                     <Icon name={res === "ok" ? "check" : res === "broken" ? "wrench" : "help"} size={11} stroke={3} color="#fff" />
                   </span>
                 ) : skipped.has(it.id) ? (

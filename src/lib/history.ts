@@ -13,7 +13,7 @@ export function describeEvent(e: HistoryRow, viewerId: string): { text: string; 
     !u?.id ? "" : u.id === viewerId ? "คุณ" : shortName(u.fullName ?? "");
   const by = `โดย${who(e.actor)}`;
   const reason = e.reason ? `เหตุผล: ${e.reason}` : undefined;
-  const join = (...xs: (string | undefined)[]) => xs.filter(Boolean).join(" · ");
+  const join = (...xs: (string | undefined)[]) => xs.filter(Boolean).join(", ");
 
   switch (e.kind) {
     case "created":

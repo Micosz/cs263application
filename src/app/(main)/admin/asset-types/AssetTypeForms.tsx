@@ -122,7 +122,7 @@ function EditSheet({ type, onClose }: { type: TypeRow; onClose: () => void }) {
           </button>
         )
       ) : (
-        <p className="note" style={{ margin: "0 4px", fontSize: 14 }}>
+        <p className="note" style={{ fontSize: 14 }}>
           <Icon name="info" size={18} />
           <span>มีครุภัณฑ์ใช้ประเภทนี้ {type.assetCount} รายการ จึงลบไม่ได้</span>
         </p>
@@ -198,7 +198,7 @@ export function NewAssetTypeForm({ nextSort }: { nextSort: number }) {
           aria-invalid={touched && sort.trim() === ""}
         />
       </label>
-      <p className="note" style={{ margin: "0 4px", fontSize: 14 }}>
+      <p className="note" style={{ fontSize: 14 }}>
         <Icon name="info" size={18} />
         <span>ประเภทใหม่ใช้รูปกล่องทั่วไปทั้งบนเว็บและในข้อความ LINE จนกว่าจะเพิ่มรูปของประเภทนั้น</span>
       </p>

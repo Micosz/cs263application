@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { Avatar, StateCard, TopBar, typeImg } from "@/components/bits";
+import { AssetLabel } from "@/components/AssetLabel";
+import { Avatar, StateCard, TopBar } from "@/components/bits";
 import { Icon } from "@/components/Icon";
+import { RoomBadge } from "@/components/RoomSign";
 import { requireUser } from "@/lib/auth";
 import { AppError } from "@/lib/errors";
-import { fmtDate, fmtDateShort, fmtDay, roomLabel, shortName } from "@/lib/format";
+import { fmtDate, fmtDateShort, fmtDay, shortName } from "@/lib/format";
 import { describeEvent, REVIEW_LABEL } from "@/lib/history";
 import { getAssetDetail } from "@/services/queries";
 
@@ -77,40 +79,37 @@ export default async function AssetDetailPage({
       <div className="content">
         <div className="desk-2">
           <div>
-            <div style={{ background: "#fff" }} className="detail-hero">
-              <div style={{ height: 168, background: "var(--thumb)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={typeImg(asset.typeKey)} alt={`ภาพประกอบ${d.typeLabel}`} width={150} height={150} />
-              </div>
-              <div style={{ padding: "14px 20px 16px", display: "flex", flexDirection: "column", gap: 6 }}>
-                <span className="mono" style={{ alignSelf: "flex-start", fontSize: 13, background: "var(--thumb)", borderRadius: 5, padding: "1px 6px" }}>
-                  {asset.code}
-                </span>
-                <h2 style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.3, overflowWrap: "anywhere" }}>{asset.name}</h2>
+            <div className="pad detail-label">
+              <div className="label-card hero">
+                <AssetLabel asset={{ code: asset.code, name: asset.name, type: asset.typeKey }} heading />
                 {disposed ? (
-                  <span className="tone-err" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 14.5, fontWeight: 700 }}>
-                    <Icon name="warning" size={18} stroke={2.2} />
-                    จำหน่ายออกแล้ว {fmtDate(asset.disposedAt!)}
-                  </span>
+                  <div className="label-foot">
+                    <span className="status-line tone-err">
+                      <Icon name="warning" size={18} stroke={2.2} />
+                      จำหน่ายออกแล้ว {fmtDate(asset.disposedAt!)}
+                    </span>
+                  </div>
                 ) : d.round ? (
-                  d.roundReview ? (
-                    <span className="tone-ok" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 14.5, fontWeight: 600 }}>
-                      <Icon name="check" size={18} stroke={2.4} />
-                      ทบทวนแล้วในรอบนี้ {fmtDay(d.roundReview.at)} · {REVIEW_LABEL[d.roundReview.result]}
-                    </span>
-                  ) : (
-                    <span className="tone-warn" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 14.5, fontWeight: 600 }}>
-                      <Icon name="clock" size={18} stroke={2.2} />
-                      ยังไม่ทบทวนในรอบนี้ ปิดรอบ {fmtDay(d.round.endsAt)}
-                    </span>
-                  )
+                  <div className="label-foot">
+                    {d.roundReview ? (
+                      <span className="status-line tone-ok">
+                        <Icon name="check" size={18} stroke={2.4} />
+                        ทบทวนแล้วในรอบนี้ {fmtDay(d.roundReview.at)} {REVIEW_LABEL[d.roundReview.result]}
+                      </span>
+                    ) : (
+                      <span className="status-line tone-warn">
+                        <Icon name="clock" size={18} stroke={2.2} />
+                        ยังไม่ทบทวนในรอบนี้ ปิดรอบ {fmtDay(d.round.endsAt)}
+                      </span>
+                    )}
+                  </div>
                 ) : null}
               </div>
             </div>
 
             {disposed ? (
               <div className="alert err" role="status">
-                <Icon name="warning" size={19} color="#C3002F" />
+                <Icon name="warning" size={19} color="var(--red)" />
                 <span>
                   <strong>จำหน่ายออกแล้ว</strong>
                   ไม่อยู่ในรายการครุภัณฑ์และการทบทวนแล้ว ย้ายหรือส่งต่อไม่ได้ ข้อมูลด้านล่างเป็นค่า ณ วันที่จำหน่าย
@@ -121,30 +120,30 @@ export default async function AssetDetailPage({
             ) : null}
 
             {d.pending ? (
-              <Link href={`/requests/${d.pending.id}`} className="alert" style={{ textDecoration: "none", color: "inherit" }}>
-                <Icon name="clock" size={19} color="#1F6A8A" />
+              <Link href={`/requests/${d.pending.id}`} className="alert">
+                <Icon name="clock" size={19} color="var(--blue)" />
                 <span>
                   <strong className="tone-info">
                     {d.pending.toUser.id === user.id ? "มีคำขอส่งต่อถึงคุณ" : `รอ${shortName(d.pending.toUser.fullName)}กดรับ`}
                   </strong>
                   ส่งเมื่อ {fmtDay(d.pending.createdAt)}
-                  {d.pending.toRoomCode ? ` · ย้ายไปห้อง ${d.pending.toRoomCode} เมื่อกดรับ` : ""}
-                  {" · "}ระหว่างรอ ผู้ดูแลและห้องยังเป็นแบบเดิม
+                  {d.pending.toRoomCode ? ` จะย้ายไปห้อง ${d.pending.toRoomCode} เมื่อกดรับ` : ""}
+                  {" "}ระหว่างรอ ผู้ดูแลและห้องยังเป็นแบบเดิม
                 </span>
               </Link>
             ) : null}
 
-            <div className="card" style={{ margin: "12px 16px 0" }}>
+            <div className="list detail-facts">
               <div className="kv">
-                <span className="k-icon"><Icon name="pin" /></span>
-                <span style={{ display: "flex", flexDirection: "column", lineHeight: 1.4 }}>
+                <RoomBadge code={room.code} />
+                <span className="kv-main">
                   <span className="k">อยู่ที่</span>
-                  <span className="v">ห้อง {roomLabel(room)}</span>
+                  <span className="v">{room.name || `ห้อง ${room.code}`}</span>
                 </span>
               </div>
               <div className="kv">
-                <Avatar person={custodian} size={36} />
-                <span style={{ display: "flex", flexDirection: "column", lineHeight: 1.4 }}>
+                <span className="kv-lead"><Avatar person={custodian} size={40} /></span>
+                <span className="kv-main">
                   <span className="k">ผู้ดูแล</span>
                   <span className="v">
                     {custodian.fullName}
@@ -153,8 +152,8 @@ export default async function AssetDetailPage({
                 </span>
               </div>
               <div className="kv">
-                <span className="k-icon"><Icon name="check" /></span>
-                <span style={{ display: "flex", flexDirection: "column", lineHeight: 1.4 }}>
+                <span className="kv-lead"><Icon name="check" /></span>
+                <span className="kv-main">
                   <span className="k">ทบทวนครั้งล่าสุด</span>
                   <span className="v">
                     {d.lastReview ? `${fmtDate(d.lastReview.at)} ${REVIEW_LABEL[d.lastReview.result]}` : "ยังไม่เคยทบทวน"}
@@ -162,11 +161,13 @@ export default async function AssetDetailPage({
                 </span>
               </div>
             </div>
-            {actions ? <div className="desk-only" style={{ margin: "16px", display: "flex", gap: 10 }}>{actions}</div> : null}
+            {actions ? <div className="desk-only"><div className="btn-row" style={{ marginTop: 16 }}>{actions}</div></div> : null}
             {user.role === "admin" ? (
-              <Link href={`/admin/assets/${asset.id}`} className="btn secondary sm" style={{ margin: "12px 16px 0", width: "calc(100% - 32px)" }}>
-                <Icon name="wrench" size={18} /> จัดการในหน้าผู้ดูแลระบบ
-              </Link>
+              <div className="pad">
+                <Link href={`/admin/assets/${asset.id}`} className="link-btn" style={{ marginTop: 8 }}>
+                  <Icon name="wrench" size={18} /> จัดการในหน้าผู้ดูแลระบบ
+                </Link>
+              </div>
             ) : null}
           </div>
 
@@ -186,7 +187,7 @@ export default async function AssetDetailPage({
           </section>
         </div>
       </div>
-      {actions ? <div className="actionbar mobile-only">{actions}</div> : <div style={{ height: 24 }} />}
+      {actions ? <div className="actionbar mobile-only">{actions}</div> : <div className="page-end" />}
     </>
   );
 }

@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { Avatar, Thumb, TopBar } from "@/components/bits";
+import { useMemo, useState, type ReactNode } from "react";
+import { Avatar, TopBar } from "@/components/bits";
 import { Sheet, useIdempotencyKey, usePost, useRefresh } from "@/components/client";
 import { Icon } from "@/components/Icon";
+import { RoomBadge } from "@/components/RoomSign";
 
 type Person = { id: string; fullName: string; position: string; avatarBg: string; avatarFg: string; hasLine: boolean };
 type RoomOpt = { id: number; code: string; name: string; n: number };
@@ -12,7 +13,9 @@ type Mode = "room" | "person" | "both";
 
 export type ManageProps = {
   me: { id: string; fullName: string; avatarBg: string; avatarFg: string };
-  asset: { id: string; code: string; name: string; type: string; roomId: number; roomCode: string };
+  asset: { id: string; roomId: number; roomCode: string };
+  /** ฉลากครุภัณฑ์ที่ render จาก server */
+  label: ReactNode;
   people: Person[];
   rooms: RoomOpt[];
   pending: { id: string; toName: string; createdAtText: string } | null;
@@ -99,18 +102,16 @@ export function ManageFlow(p: ManageProps) {
     }
   }
 
-  const assetCard = (sub?: string) => (
-    <div className="card" style={{ padding: "12px 14px", display: "flex", alignItems: "center", gap: 12 }}>
-      <Thumb type={p.asset.type} size={56} />
-      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
-        <span style={{ fontSize: 15.5, fontWeight: 600, lineHeight: 1.35, overflowWrap: "anywhere" }}>{p.asset.name}</span>
-        <span className="mono">{p.asset.code}</span>
-        {sub ? <span className="meta">{sub}</span> : null}
+  const assetCard = (
+    <div className="label-card">
+      {p.label}
+      <div className="label-foot">
+        <span className="route">อยู่ห้อง {p.asset.roomCode} คุณเป็นผู้ดูแล</span>
       </div>
     </div>
   );
 
-  /* ---------------- 10 · ผลหลังบันทึก ---------------- */
+  /* ---------------- ผลหลังบันทึก ---------------- */
   if (step === "done") {
     const n = sent?.notification;
     const lineOk = n?.status === "sent";
@@ -120,7 +121,7 @@ export function ManageFlow(p: ManageProps) {
         <div className="content narrow">
           <div className="done" role="status">
             <h2>
-              <Icon name="check" size={26} stroke={2.8} color="#2F7A3A" />
+              <Icon name="check" size={26} stroke={2.8} color="var(--green)" />
               {mode === "room" ? "ย้ายห้องแล้ว" : "ส่งคำขอแล้ว"}
             </h2>
             {mode === "room" ? (
@@ -133,8 +134,8 @@ export function ManageFlow(p: ManageProps) {
               <p>ระหว่างรอ ห้องและผู้รับผิดชอบยังเป็นแบบเดิม</p>
             )}
             {mode !== "room" && !lineOk ? (
-              <div className="alert warn" style={{ margin: "0 0 16px" }}>
-                <Icon name="warning" size={19} color="#9A3F00" />
+              <div className="alert warn" style={{ marginBottom: 14 }}>
+                <Icon name="warning" size={19} color="var(--orange)" />
                 <span>
                   <strong>{person && !person.hasLine ? "ผู้รับยังไม่เชื่อม LINE" : "ส่งแจ้งเตือน LINE ไม่สำเร็จ"}</strong>
                   บันทึกคำขอแล้ว ผู้รับยังเห็นคำขอในเมนูคำขอบนเว็บ
@@ -142,28 +143,25 @@ export function ManageFlow(p: ManageProps) {
                 </span>
               </div>
             ) : null}
-            <div className="card">
-              <div style={{ padding: "12px 14px", display: "flex", alignItems: "center", gap: 12, borderBottom: "1px solid var(--line-soft)" }}>
-                <Thumb type={p.asset.type} size={52} />
-                <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
-                  <span style={{ fontSize: 15.5, fontWeight: 600, overflowWrap: "anywhere" }}>{p.asset.name}</span>
-                  <span className="mono">{p.asset.code}</span>
-                </div>
+            <div className="label-card">
+              {p.label}
+              <div className="label-foot">
+                {mode === "room" ? (
+                  <span className="status-line tone-ok">
+                    <Icon name="check" size={18} stroke={2.4} />
+                    อยู่ห้อง {moved?.to} คุณเป็นผู้ดูแล
+                  </span>
+                ) : (
+                  <span className="status-line tone-info">
+                    <Icon name="clock" size={18} stroke={2.2} />
+                    รอ{pname}กดรับ
+                  </span>
+                )}
               </div>
-              {mode === "room" ? (
-                <div style={{ padding: "12px 14px", fontSize: 15, fontWeight: 600 }} className="tone-ok">
-                  อยู่ห้อง {moved?.to} คุณเป็นผู้ดูแล
-                </div>
-              ) : (
-                <div style={{ padding: "12px 14px", display: "flex", alignItems: "center", gap: 10, fontSize: 15, fontWeight: 600 }} className="tone-info">
-                  <Icon name="clock" size={19} stroke={2.2} />
-                  รอ{pname}กดรับ
-                </div>
-              )}
             </div>
             {sent ? (
-              <p style={{ margin: "12px 4px 0", fontSize: 13.5 }} className="muted">
-                เลขที่คำขอ <span className="mono" style={{ fontSize: 13.5 }}>{sent.request.code}</span> ส่งเมื่อ {sent.request.createdAtText}
+              <p className="meta" style={{ marginTop: 12 }}>
+                เลขที่คำขอ <span className="mono">{sent.request.code}</span> ส่งเมื่อ {sent.request.createdAtText}
               </p>
             ) : null}
           </div>
@@ -180,7 +178,7 @@ export function ManageFlow(p: ManageProps) {
     );
   }
 
-  /* ---------------- 10 · ตรวจสอบก่อนส่ง ---------------- */
+  /* ---------------- ตรวจสอบก่อนส่ง ---------------- */
   if (step === "review") {
     const after = mode === "room" ? "หลังย้าย" : `เมื่อ${pname}กดรับ`;
     return (
@@ -191,51 +189,49 @@ export function ManageFlow(p: ManageProps) {
           </button>
           <h1>{mode === "room" ? "ตรวจสอบก่อนย้าย" : "ตรวจสอบก่อนส่ง"}</h1>
         </header>
-        <div className="content narrow" style={{ padding: "12px 16px 0" }}>
-          {assetCard(`อยู่ห้อง ${p.asset.roomCode} คุณเป็นผู้ดูแล`)}
+        <div className="content narrow pad flow">
+          {assetCard}
           <div className="card" style={{ marginTop: 12 }}>
             <div className="compare head"><span /><span>ตอนนี้</span><span>{after}</span></div>
             <div className="compare">
               <span>ผู้ดูแล</span>
               <span><Avatar person={p.me} size={28} />คุณ</span>
-              <span style={{ fontWeight: mode === "room" ? 400 : 600 }}>
-                {mode === "room" ? (
-                  <><Avatar person={p.me} size={28} />คุณ (เหมือนเดิม)</>
-                ) : (
-                  <><Avatar person={person!} size={28} />{pname}</>
-                )}
-              </span>
+              {mode === "room" ? (
+                <span><Avatar person={p.me} size={28} />คุณ (เหมือนเดิม)</span>
+              ) : (
+                <b><Avatar person={person!} size={28} />{pname}</b>
+              )}
             </div>
             <div className="compare">
               <span>ห้อง</span>
               <span>{p.asset.roomCode}</span>
-              <span style={{ fontWeight: needRoom ? 600 : 400 }}>{needRoom ? room!.code : `${p.asset.roomCode} (เหมือนเดิม)`}</span>
+              {needRoom ? <b>{room!.code}</b> : <span>{p.asset.roomCode} (เหมือนเดิม)</span>}
             </div>
           </div>
-          <div className="card" style={{ marginTop: 12, padding: "14px 16px" }}>
-            <span style={{ fontSize: 13 }} className="muted">เหตุผล</span>
-            <p style={{ marginTop: 2, fontSize: 15.5, lineHeight: 1.5, overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>{reason.trim()}</p>
+          <div className="card pad16" style={{ marginTop: 12 }}>
+            <span className="meta">เหตุผล</span>
+            <p style={{ whiteSpace: "pre-wrap" }}>{reason.trim()}</p>
           </div>
           <ul className="bullets">
             {mode === "room" ? (
               <>
-                <li><Icon name="check" size={18} color="#55555F" />เปลี่ยนห้องจาก {p.asset.roomCode} เป็น {room!.code} และบันทึกประวัติทันที ไม่ต้องรอตอบรับ</li>
-                <li><Icon name="info" size={18} color="#55555F" />คุณยังเป็นผู้ดูแลเหมือนเดิม</li>
+                <li><Icon name="check" size={18} color="var(--muted)" />เปลี่ยนห้องจาก {p.asset.roomCode} เป็น {room!.code} และบันทึกประวัติทันที ไม่ต้องรอตอบรับ</li>
+                <li><Icon name="info" size={18} color="var(--muted)" />คุณยังเป็นผู้ดูแลเหมือนเดิม</li>
               </>
             ) : (
               <>
                 <li>
-                  <Icon name="chat" size={18} color="#55555F" />
+                  <Icon name="chat" size={18} color="var(--muted)" />
                   {person!.hasLine ? `${pname}จะได้รับแจ้งเตือนทาง LINE ทันที` : `${pname}ยังไม่เชื่อม LINE จะไม่ได้รับแจ้งเตือน แต่เปิดคำขอในเว็บได้`}
                 </li>
-                <li><Icon name="clock" size={18} color="#55555F" />ระหว่างรอ คุณยังเป็นผู้ดูแล และเครื่องยังอยู่ห้อง {p.asset.roomCode}</li>
-                <li><Icon name="info" size={18} color="#55555F" />ถ้า{pname}ไม่รับ ทุกอย่างจะคงเดิม</li>
+                <li><Icon name="clock" size={18} color="var(--muted)" />ระหว่างรอ คุณยังเป็นผู้ดูแล และเครื่องยังอยู่ห้อง {p.asset.roomCode}</li>
+                <li><Icon name="info" size={18} color="var(--muted)" />ถ้า{pname}ไม่รับ ทุกอย่างจะคงเดิม</li>
               </>
             )}
           </ul>
           {post.error ? (
-            <div className="alert err" role="alert" style={{ margin: "16px 0 0" }}>
-              <Icon name="warning" size={19} color="#C3002F" />
+            <div className="alert err" role="alert">
+              <Icon name="warning" size={19} color="var(--red)" />
               <span><strong>ทำรายการไม่สำเร็จ</strong>{post.error.error}</span>
             </div>
           ) : null}
@@ -250,16 +246,16 @@ export function ManageFlow(p: ManageProps) {
     );
   }
 
-  /* ---------------- 07 · ฟอร์มย้าย / ส่งต่อ ---------------- */
+  /* ---------------- ฟอร์มย้าย / ส่งต่อ ---------------- */
   return (
     <>
       <TopBar title="ย้าย / ส่งต่อ" back={`/assets/${p.asset.id}`} />
-      <div className="content narrow" style={{ padding: "12px 16px 0" }}>
-        {assetCard(`อยู่ห้อง ${p.asset.roomCode} คุณเป็นผู้ดูแล`)}
+      <div className="content narrow pad flow">
+        {assetCard}
 
         {p.pending ? (
-          <div className="alert" style={{ margin: "12px 0 0" }}>
-            <Icon name="clock" size={19} color="#1F6A8A" />
+          <div className="alert">
+            <Icon name="clock" size={19} color="var(--blue)" />
             <span style={{ flex: 1 }}>
               <strong className="tone-info">รอ{first(p.pending.toName)}กดรับ</strong>
               ส่งคำขอเมื่อ {p.pending.createdAtText} ต้องยกเลิกคำขอนี้ก่อนจึงย้ายหรือส่งต่อใหม่ได้
@@ -271,8 +267,8 @@ export function ManageFlow(p: ManageProps) {
           </div>
         ) : (
           <>
-            <p style={{ margin: "18px 4px 8px", fontSize: 15, fontWeight: 600 }} className="muted">ต้องการเปลี่ยนอะไร</p>
-            <div role="radiogroup" aria-label="ต้องการเปลี่ยนอะไร" className="seg tall">
+            <h2 className="section-title">ต้องการเปลี่ยนอะไร</h2>
+            <div role="radiogroup" aria-label="ต้องการเปลี่ยนอะไร" className="seg choice">
               {(
                 [
                   ["room", "ย้ายห้อง"],
@@ -286,27 +282,27 @@ export function ManageFlow(p: ManageProps) {
               ))}
             </div>
 
-            <div className="card" style={{ marginTop: 12 }}>
+            <div className="card" style={{ marginTop: 16 }}>
               {needPerson ? (
                 <button type="button" className="pick-row" onClick={() => setPicker("person")} aria-label={person ? `ส่งต่อให้ ${person.fullName} แตะเพื่อเปลี่ยน` : "เลือกผู้ดูแลคนใหม่"}>
-                  {person ? <Avatar person={person} size={36} /> : <span className="room-badge" style={{ width: 36, height: 36, borderRadius: 18 }}><Icon name="user" size={18} /></span>}
-                  <span style={{ flex: 1, display: "flex", flexDirection: "column", lineHeight: 1.4, minWidth: 0 }}>
-                    <span style={{ fontSize: 13 }} className="muted">ส่งต่อให้</span>
-                    <span style={{ fontSize: 16, fontWeight: 600 }}>{person ? person.fullName : "เลือกผู้ดูแลคนใหม่"}</span>
+                  {person ? <Avatar person={person} size={40} /> : <span className="pick-blank"><Icon name="user" size={18} /></span>}
+                  <span className="kv-main">
+                    <span className="sub muted">ส่งต่อให้</span>
+                    <b>{person ? person.fullName : "เลือกผู้ดูแลคนใหม่"}</b>
                   </span>
-                  <span style={{ fontSize: 14 }} className="muted">{person ? "เปลี่ยน" : "เลือก"}</span>
-                  <Icon name="chevronRight" size={18} color="#55555F" />
+                  <span className="meta">{person ? "เปลี่ยน" : "เลือก"}</span>
+                  <Icon name="chevronRight" size={18} color="var(--muted)" />
                 </button>
               ) : null}
               {needRoom ? (
                 <button type="button" className="pick-row" onClick={() => setPicker("room")} aria-label={room ? `ย้ายไปห้อง ${room.code} แตะเพื่อเปลี่ยน` : "เลือกห้อง"}>
-                  <span className="room-badge" style={{ width: 36, height: 36, borderRadius: 8, fontSize: 12.5, fontWeight: 500 }}>{room ? room.code : "—"}</span>
-                  <span style={{ flex: 1, display: "flex", flexDirection: "column", lineHeight: 1.4, minWidth: 0 }}>
-                    <span style={{ fontSize: 13 }} className="muted">ย้ายไปห้อง</span>
-                    <span style={{ fontSize: 16, fontWeight: 600 }}>{room ? `${room.code}${room.name ? ` ${room.name}` : ""}` : "เลือกห้อง"}</span>
+                  {room ? <RoomBadge code={room.code} /> : <span className="pick-blank"><Icon name="pin" size={18} /></span>}
+                  <span className="kv-main">
+                    <span className="sub muted">ย้ายไปห้อง</span>
+                    <b>{room ? room.name || `ห้อง ${room.code}` : "เลือกห้อง"}</b>
                   </span>
-                  <span style={{ fontSize: 14 }} className="muted">{room ? "เปลี่ยน" : "เลือก"}</span>
-                  <Icon name="chevronRight" size={18} color="#55555F" />
+                  <span className="meta">{room ? "เปลี่ยน" : "เลือก"}</span>
+                  <Icon name="chevronRight" size={18} color="var(--muted)" />
                 </button>
               ) : null}
             </div>
@@ -316,8 +312,8 @@ export function ManageFlow(p: ManageProps) {
               </p>
             ) : null}
 
-            <label className="field" style={{ marginTop: 16, gap: 8 }}>
-              <span style={{ fontSize: 15 }} className="muted">เหตุผล</span>
+            <label className="field" style={{ marginTop: 18 }}>
+              <span>เหตุผล</span>
               <textarea
                 className="textarea"
                 value={reason}
@@ -331,8 +327,8 @@ export function ManageFlow(p: ManageProps) {
                 <span id="reason-err" className="field-error">กรุณาระบุเหตุผลก่อนดำเนินการต่อ</span>
               ) : null}
             </label>
-            <p className="note" style={{ margin: "12px 4px 0" }}>
-              <Icon name="info" size={18} color="#55555F" />
+            <p className="note" style={{ margin: "12px 0 0" }}>
+              <Icon name="info" size={18} color="var(--muted)" />
               <span>{note}</span>
             </p>
           </>
@@ -391,7 +387,7 @@ export function ManageFlow(p: ManageProps) {
   );
 }
 
-/* ---------------- 08 · เลือกผู้ดูแลคนใหม่ ---------------- */
+/* ---------------- เลือกผู้ดูแลคนใหม่ ---------------- */
 function PickPerson({
   open,
   people,
@@ -414,14 +410,14 @@ function PickPerson({
   const chosen = people.find((x) => x.id === sel);
   return (
     <Sheet open={open} onClose={onClose} label="เลือกผู้ดูแลคนใหม่" full>
-      <div style={{ display: "flex", flexDirection: "column", height: "100%", background: "var(--bg)" }}>
+      <div className="picker">
         <header className="topbar">
           <button type="button" className="icon-btn" aria-label="ปิด" onClick={onClose}><Icon name="close" stroke={2.2} /></button>
           <h1>เลือกผู้ดูแลคนใหม่</h1>
         </header>
-        <div style={{ flex: 1, minHeight: 0, overflow: "auto", paddingBottom: 12 }}>
-          <label className="search" style={{ margin: "12px 16px 0" }}>
-            <Icon name="search" size={19} color="#17171A" />
+        <div className="picker-body">
+          <label className="search">
+            <Icon name="search" size={19} color="var(--ink)" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาชื่อหรือตำแหน่ง" aria-label="ค้นหาชื่อหรือตำแหน่ง" />
           </label>
           <h2 className="section-title">บุคลากรในสาขา {people.length} คน</h2>
@@ -429,20 +425,20 @@ function PickPerson({
             {list.map((x) => (
               <button key={x.id} type="button" role="radio" aria-checked={sel === x.id} className="pick-row" onClick={() => setSel(x.id)}>
                 <Avatar person={x} size={44} />
-                <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 1, lineHeight: 1.4 }}>
-                  <span style={{ fontSize: 16, fontWeight: 600 }}>{x.fullName}</span>
-                  <span style={{ fontSize: 13.5 }} className="muted">{x.position}</span>
+                <span className="kv-main">
+                  <b>{x.fullName}</b>
+                  <span className="sub muted">{x.position}</span>
                   {!x.hasLine ? (
-                    <span style={{ fontSize: 13.5, fontWeight: 600, color: "var(--orange)" }}>ยังไม่เชื่อม LINE จะไม่ได้รับแจ้งเตือน</span>
+                    <span className="sub tone-warn">ยังไม่เชื่อม LINE จะไม่ได้รับแจ้งเตือน</span>
                   ) : null}
                 </span>
-                {sel === x.id ? <Icon name="check" size={22} stroke={2.6} color="#C3002F" /> : null}
+                {sel === x.id ? <Icon name="check" size={22} stroke={2.6} color="var(--red)" /> : null}
               </button>
             ))}
             {!list.length ? <p className="empty">ไม่พบ “{q}”</p> : null}
           </div>
         </div>
-        <div className="actionbar" style={{ margin: 0, borderRadius: 0 }}>
+        <div className="actionbar">
           <button type="button" className="btn" disabled={!chosen} onClick={() => chosen && onPick(chosen.id)}>
             {chosen ? `เลือก${first(chosen.fullName)}` : "เลือกผู้ดูแลคนใหม่"}
           </button>
@@ -452,7 +448,7 @@ function PickPerson({
   );
 }
 
-/* ---------------- 09 · เลือกห้อง ---------------- */
+/* ---------------- เลือกห้อง ---------------- */
 function PickRoom({
   open,
   rooms,
@@ -474,14 +470,14 @@ function PickRoom({
   const chosen = rooms.find((r) => r.id === sel);
   return (
     <Sheet open={open} onClose={onClose} label="ย้ายไปห้องไหน" full>
-      <div style={{ display: "flex", flexDirection: "column", height: "100%", background: "var(--bg)" }}>
+      <div className="picker">
         <header className="topbar">
           <button type="button" className="icon-btn" aria-label="ปิด" onClick={onClose}><Icon name="close" stroke={2.2} /></button>
           <h1>ย้ายไปห้องไหน</h1>
         </header>
-        <div style={{ flex: 1, minHeight: 0, overflow: "auto", paddingBottom: 12 }}>
-          <label className="search" style={{ margin: "12px 16px 0" }}>
-            <Icon name="search" size={19} color="#17171A" />
+        <div className="picker-body">
+          <label className="search">
+            <Icon name="search" size={19} color="var(--ink)" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาเลขห้อง" aria-label="ค้นหาเลขห้อง" inputMode="search" />
           </label>
           <h2 className="section-title">ห้องในสาขา</h2>
@@ -498,19 +494,19 @@ function PickRoom({
                   className="pick-row"
                   onClick={() => !cur && setSel(r.id)}
                 >
-                  <span className="room-badge" style={cur ? { background: "var(--selected)" } : undefined}>{r.code}</span>
-                  <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", lineHeight: 1.4 }}>
-                    <span style={{ fontSize: 16, fontWeight: 600 }}>{cur ? "ห้องที่เครื่องนี้อยู่ตอนนี้" : r.name || `ห้อง ${r.code}`}</span>
-                    <span style={{ fontSize: 13.5 }} className="muted">{cur ? "ห้องปัจจุบัน" : `มีครุภัณฑ์ ${r.n} รายการ`}</span>
+                  <RoomBadge code={r.code} />
+                  <span className="kv-main">
+                    <b>{cur ? "ห้องที่เครื่องนี้อยู่ตอนนี้" : r.name || `ห้อง ${r.code}`}</b>
+                    <span className="sub muted">{cur ? "ห้องปัจจุบัน" : `มีครุภัณฑ์ ${r.n} รายการ`}</span>
                   </span>
-                  {sel === r.id ? <Icon name="check" size={22} stroke={2.6} color="#C3002F" /> : null}
+                  {sel === r.id ? <Icon name="check" size={22} stroke={2.6} color="var(--red)" /> : null}
                 </button>
               );
             })}
             {!list.length ? <p className="empty">ไม่พบห้อง “{q}”</p> : null}
           </div>
         </div>
-        <div className="actionbar" style={{ margin: 0, borderRadius: 0 }}>
+        <div className="actionbar">
           <button type="button" className="btn" disabled={!chosen} onClick={() => chosen && onPick(chosen.id)}>
             {chosen ? `เลือกห้อง ${chosen.code}` : "เลือกห้อง"}
           </button>

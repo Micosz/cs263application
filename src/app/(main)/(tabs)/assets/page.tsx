@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { PageHead, Thumb, typeImg } from "@/components/bits";
+import { PageHead, Thumb } from "@/components/bits";
 import { Icon } from "@/components/Icon";
 import { RoomFilter } from "@/components/RoomFilter";
 import { requireUser } from "@/lib/auth";
@@ -41,8 +41,8 @@ export default async function AllAssetsPage({ searchParams }: { searchParams: Pr
         title="ค้นหาครุภัณฑ์"
         sub={`${fmtNumber(data.total)} รายการ ใน ${fmtNumber(data.roomCount)} ห้อง`}
       />
-      <form action="/assets" role="search" className="search" style={{ margin: "0 16px" }}>
-        <Icon name="search" size={19} color="#17171A" />
+      <form action="/assets" role="search" className="search">
+        <Icon name="search" size={19} color="var(--ink)" />
         <input
           name="q"
           defaultValue={sp.q ?? ""}
@@ -65,16 +65,14 @@ export default async function AllAssetsPage({ searchParams }: { searchParams: Pr
             href={href({ type: t.key })}
             role="radio"
             aria-checked={sp.type === t.key}
-            className="chip has-img"
+            className="chip"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={typeImg(t.key)} alt="" width={28} height={28} />
             {t.label}
           </Link>
         ))}
       </div>
 
-      <div style={{ padding: "10px 16px 0", display: "flex", gap: 8, flexWrap: "wrap" }}>
+      <div className="filter-row">
         <Suspense>
           <RoomFilter rooms={rooms} />
         </Suspense>
@@ -85,7 +83,7 @@ export default async function AllAssetsPage({ searchParams }: { searchParams: Pr
         ) : null}
       </div>
 
-      <div className="list" style={{ marginTop: 12 }}>
+      <div className="list">
         <div className="table-head" aria-hidden="true">
           <span />
           <span>ครุภัณฑ์</span>
@@ -133,7 +131,7 @@ export default async function AllAssetsPage({ searchParams }: { searchParams: Pr
         ) : null}
       </div>
       {data.hasMore ? (
-        <div style={{ padding: "12px 16px" }}>
+        <div className="pad" style={{ paddingTop: 14 }}>
           <Link href={href({ limit: String(filters.limit + 60) })} className="btn secondary sm block" scroll={false}>
             แสดงเพิ่ม
           </Link>

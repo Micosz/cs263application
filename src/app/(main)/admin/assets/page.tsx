@@ -50,8 +50,8 @@ export default async function AdminAssetsPage({ searchParams }: { searchParams: 
         }
       />
       <div className="content">
-        <form action="/admin/assets" role="search" className="search" style={{ margin: "12px 16px 0" }}>
-          <Icon name="search" size={19} color="#17171A" />
+        <form action="/admin/assets" role="search" className="search">
+          <Icon name="search" size={19} color="var(--ink)" />
           <input
             name="q"
             defaultValue={sp.q ?? ""}
@@ -153,13 +153,13 @@ export default async function AdminAssetsPage({ searchParams }: { searchParams: 
           ) : null}
         </div>
         {data.hasMore ? (
-          <div style={{ padding: "12px 16px" }}>
+          <div className="pad" style={{ paddingTop: 14 }}>
             <Link href={href({ limit: String(limit + 100) })} className="btn secondary sm block" scroll={false}>
               แสดงเพิ่ม
             </Link>
           </div>
         ) : (
-          <div style={{ height: 24 }} />
+          <div className="page-end" />
         )}
       </div>
     </>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageHead, StateCard, Thumb } from "@/components/bits";
 import { Icon } from "@/components/Icon";
+import { RoomBadge } from "@/components/RoomSign";
 import { requireUser } from "@/lib/auth";
 import { fmtDay, shortName } from "@/lib/format";
 import { groupByRoom, listMyAssets, pendingOutgoingByAsset } from "@/services/queries";
@@ -28,7 +29,7 @@ export default async function MyAssetsPage({ searchParams }: { searchParams: Pro
     <div className="content">
       <PageHead title="ของฉัน" sub={`${rows.length} รายการ ใน ${roomTotal} ห้อง`} />
       {round ? (
-        <div role="tablist" aria-label="กรอง" className="seg" style={{ margin: "2px 16px 0" }}>
+        <div role="tablist" aria-label="กรอง" className="seg">
           {(
             [
               ["todo", `ต้องทบทวน ${todoCount}`],
@@ -55,19 +56,20 @@ export default async function MyAssetsPage({ searchParams }: { searchParams: Pro
       <div className="groups">
         {groups.map((g) => (
           <section key={g.roomId} id={`room-${g.code}`}>
-            <h2 className="section-title" style={{ color: "var(--ink)", paddingTop: 18 }}>
-              <span>
-                ห้อง {g.code}
-                {g.name ? ` ${g.name}` : ""}
+            <h2 className="section-title room-head">
+              <span className="room-title">
+                <span className="sr-only">ห้อง</span>
+                <RoomBadge code={g.code} />
+                {g.name}
               </span>
               <span className="count">{g.items.length} รายการ</span>
             </h2>
             <div className="list">
               {g.items.map((r) => (
-                <div key={r.id} className="item" style={{ padding: "10px 12px 10px 14px" }}>
+                <div key={r.id} className="item">
                   <Link
                     href={`/assets/${r.id}`}
-                    style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 12, color: "inherit", textDecoration: "none" }}
+                    className="item-link"
                   >
                     <Thumb type={r.type} />
                     <span className="item-body">
@@ -86,8 +88,8 @@ export default async function MyAssetsPage({ searchParams }: { searchParams: Pro
                     </Link>
                   ) : null}
                   {round && r.reviewedAt ? (
-                    <span className="status tone-ok" style={{ fontSize: 13.5 }}>
-                      <Icon name="check" size={16} stroke={2.6} color="#2F7A3A" />
+                    <span className="status tone-ok">
+                      <Icon name="check" size={16} stroke={2.6} color="var(--green)" />
                       {fmtDay(r.reviewedAt)}
                     </span>
                   ) : null}

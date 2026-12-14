@@ -80,7 +80,7 @@ export function RoundForm({
         />
       </label>
       {startLocked ? (
-        <p className="note" id="start-locked" style={{ margin: "-6px 4px 0", fontSize: 14 }}>
+        <p className="note" id="start-locked" style={{ margin: "-6px 0 0", fontSize: 14 }}>
           <Icon name="info" size={18} />
           <span>รอบนี้เริ่มแล้ว เปลี่ยนวันเวลาเริ่มไม่ได้ ถ้าต้องการปิดรอบก่อนกำหนดให้แก้วันเวลาปิดรอบ</span>
         </p>
@@ -96,7 +96,7 @@ export function RoundForm({
         />
       </label>
       {start && end && !backwards ? (
-        <p className="note" style={{ margin: "-2px 4px 0", fontSize: 14 }} aria-live="polite">
+        <p className="note" style={{ margin: "-2px 0 0", fontSize: 14 }} aria-live="polite">
           <Icon name="clock" size={18} />
           <span>
             เปิดตั้งแต่ {fmtDateTime(start)} และปิดเมื่อถึง {fmtDateTime(end)}
@@ -111,7 +111,7 @@ export function RoundForm({
         </p>
       ) : null}
       {saved ? (
-        <p className="tone-ok" role="status" style={{ margin: "0 4px", fontWeight: 600, display: "flex", gap: 6, alignItems: "center" }}>
+        <p className="tone-ok saved-msg" role="status">
           <Icon name="check" size={18} stroke={2.4} /> บันทึกแล้ว
         </p>
       ) : null}
@@ -120,8 +120,8 @@ export function RoundForm({
 
   if (creating) {
     return (
-      <form onSubmit={submit} noValidate style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-        <div style={{ flex: 1, padding: "16px 16px 0" }}>
+      <form onSubmit={submit} noValidate className="fill">
+        <div className="fill-body">
           {fields}
           <ul className="bullets">
             <li>

@@ -79,7 +79,7 @@ export function LineActions({
         ) : null}
       </div>
       {!active ? (
-        <p className="note" style={{ margin: "-6px 20px 16px", fontSize: 14 }}>
+        <p className="note" style={{ margin: "-6px 16px 16px", fontSize: 14 }}>
           <Icon name="info" size={18} />
           <span>ผู้ใช้นี้ปิดการใช้งานอยู่ เปิดการใช้งานก่อนจึงออกรหัสได้</span>
         </p>
@@ -94,11 +94,11 @@ export function LineActions({
               <span className="mono" style={{ fontSize: 14, color: "var(--ink)" }}>{user.username}</span> และรหัสนี้
             </p>
             <output className="code-box" aria-label="รหัสเชื่อมบัญชี">{issued.code}</output>
-            <p className="meta" style={{ margin: "0 4px", textAlign: "center" }}>
+            <p className="meta" style={{ margin: 0, textAlign: "center" }}>
               ใช้ได้ครั้งเดียว ภายใน {fmtDateTime(new Date(issued.expiresAt))}
             </p>
             <div className="alert warn" role="note" style={{ margin: "4px 0" }}>
-              <Icon name="warning" size={19} color="#9A3F00" />
+              <Icon name="warning" size={19} color="var(--orange)" />
               <span>
                 <strong>แสดงครั้งเดียว</strong>ปิดหน้าต่างนี้แล้วจะดูรหัสอีกไม่ได้ ถ้าลืมให้ออกรหัสใหม่ (รหัสเดิมจะใช้ไม่ได้ทันที)
               </span>
@@ -232,7 +232,7 @@ export function ActiveToggle({
         </p>
         {assetCount > 0 ? (
           <div className="alert warn" role="note" style={{ margin: "0 0 4px" }}>
-            <Icon name="warning" size={19} color="#9A3F00" />
+            <Icon name="warning" size={19} color="var(--orange)" />
             <span>
               <strong>ยังรับผิดชอบครุภัณฑ์ {assetCount} ชิ้น</strong>ควรให้ผู้ใช้นี้ส่งต่อให้คนอื่นก่อนปิดการใช้งาน
             </span>

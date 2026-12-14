@@ -1,5 +1,7 @@
 // ไอคอนเส้นจากดีไซน์ (stroke 24×24) ใช้ในเว็บและในรูป Rich menu ของ LINE (scripts/rich-menu/render-image.ts)
 export const ICON_PATHS = {
+  signArrow: "M4 12h16m-7-7 7 7-7 7",
+  calendar: "M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2zM8 3v4m8-4v4M4 10h16",
   home: "M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z",
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5",
   box: "M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",

@@ -23,10 +23,10 @@ export function Prefs({ notifyReview, notifyResult }: { notifyReview: boolean; n
   return (
     <div className="card">
       {rows.map((r) => (
-        <div key={r.t} className="kv" style={{ minHeight: 60 }}>
-          <span style={{ flex: 1, display: "flex", flexDirection: "column", lineHeight: 1.4 }}>
-            <span style={{ fontSize: 15.5 }}>{r.t}</span>
-            {r.locked ? <span style={{ fontSize: 13 }} className="muted">ปิดไม่ได้ เพราะต้องตอบให้ทัน</span> : null}
+        <div key={r.t} className="kv">
+          <span className="kv-main">
+            <span>{r.t}</span>
+            {r.locked ? <span className="sub muted">ปิดไม่ได้ เพราะต้องตอบให้ทัน</span> : null}
           </span>
           <button
             type="button"
@@ -52,8 +52,8 @@ export function LineManage({ lineName }: { lineName: string }) {
   const post = usePost();
   return (
     <>
-      <button type="button" className="link-btn" style={{ color: "var(--muted)", fontWeight: 500 }} onClick={() => setOpen(true)}>
-        จัดการ <Icon name="chevronRight" size={18} color="#6B6B75" />
+      <button type="button" className="link-btn quiet" onClick={() => setOpen(true)}>
+        จัดการ <Icon name="chevronRight" size={18} color="var(--muted)" />
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} label="จัดการการเชื่อม LINE">
         <h2>ยกเลิกการเชื่อม LINE?</h2>
@@ -87,7 +87,6 @@ export function LogoutButton() {
     <button
       type="button"
       className="kv"
-      style={{ width: "100%", border: 0, background: "#fff", textAlign: "left", minHeight: 56 }}
       disabled={post.pending}
       onClick={async () => {
         await post.run("/api/auth/logout");
@@ -95,8 +94,8 @@ export function LogoutButton() {
         router.refresh();
       }}
     >
-      <span style={{ display: "flex" }}><Icon name="logout" color="#C3002F" /></span>
-      <span style={{ flex: 1, fontSize: 16, fontWeight: 600 }}>ออกจากระบบ</span>
+      <span className="k-icon"><Icon name="logout" color="var(--red)" /></span>
+      <b className="kv-main">ออกจากระบบ</b>
     </button>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { TopBar } from "@/components/bits";
 import { Icon } from "@/components/Icon";
+import { RoomBadge } from "@/components/RoomSign";
 import { requireAdmin } from "@/lib/auth";
 import { ADMIN_ROOM_FILTERS, listRoomsForAdmin, type AdminRoomFilter } from "@/services/admin-rooms";
 
@@ -56,7 +57,7 @@ export default async function AdminRoomsPage({ searchParams }: { searchParams: P
           </div>
           {rows.map((r) => (
             <Link key={r.id} href={`/admin/rooms/${r.id}`} className="item room-row">
-              <span className="room-badge">{r.code}</span>
+              <RoomBadge code={r.code} />
               <span className="item-body room-main">
                 <span className="item-title">
                   ห้อง {r.code}
@@ -69,7 +70,7 @@ export default async function AdminRoomsPage({ searchParams }: { searchParams: P
               <span className="room-status desk-only">
                 {r.active ? <span className="tag ok">ใช้งานอยู่</span> : <span className="tag off">ปิดการใช้งาน</span>}
               </span>
-              <Icon name="chevronRight" size={18} color="#6B6B75" />
+              <Icon name="chevronRight" size={18} color="var(--muted)" />
             </Link>
           ))}
           {!rows.length ? <p className="empty">ไม่มีห้องในกลุ่มนี้</p> : null}

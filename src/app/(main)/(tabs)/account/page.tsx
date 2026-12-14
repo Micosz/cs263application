@@ -22,60 +22,60 @@ export default async function AccountPage({
     <div className="content narrow">
       <PageHead title="บัญชี" />
       {sp.linked ? (
-        <div className="alert ok" role="status" style={{ marginTop: 0, marginBottom: 12 }}>
-          <Icon name="check" size={19} color="#2F7A3A" />
+        <div className="alert ok" role="status" style={{ margin: "0 var(--gutter) 14px" }}>
+          <Icon name="check" size={19} color="var(--green)" />
           <span><strong>เชื่อมบัญชีแล้ว</strong>จะเริ่มแจ้งเตือนทาง LINE ตั้งแต่ตอนนี้</span>
         </div>
       ) : null}
       {sp.error === "line_taken" ? (
-        <div className="alert err" role="alert" style={{ marginTop: 0, marginBottom: 12 }}>
-          <Icon name="warning" size={19} color="#C3002F" />
+        <div className="alert err" role="alert" style={{ margin: "0 var(--gutter) 14px" }}>
+          <Icon name="warning" size={19} color="var(--red)" />
           <span><strong>เชื่อม LINE ไม่สำเร็จ</strong>บัญชี LINE นี้เชื่อมกับผู้ใช้อื่นอยู่แล้ว ติดต่อผู้ดูแลระบบ</span>
         </div>
       ) : null}
       <div className="pad">
-        <div className="card" style={{ padding: 16, display: "flex", alignItems: "center", gap: 14 }}>
+        <div className="card identity">
           <Avatar person={user} size={56} />
-          <div style={{ display: "flex", flexDirection: "column", gap: 1, lineHeight: 1.4, minWidth: 0 }}>
-            <span style={{ fontSize: 18, fontWeight: 700 }}>{user.fullName}</span>
-            <span style={{ fontSize: 14 }} className="muted">{user.position}</span>
-            <span className="mono" style={{ fontSize: 12.5 }}>{user.username}</span>
+          <div>
+            <b>{user.fullName}</b>
+            <span className="meta">{user.position}</span>
+            <span className="mono">{user.username}</span>
           </div>
         </div>
 
         <div className="card" style={{ marginTop: 12 }}>
-          <Link href="/mine" className="kv" style={{ color: "inherit", textDecoration: "none", minHeight: 56 }}>
-            <span className="k-icon" style={{ width: "auto" }}><Icon name="box" /></span>
-            <span style={{ flex: 1, fontSize: 16 }}>ครุภัณฑ์ที่ฉันดูแล</span>
-            <span style={{ fontSize: 14.5 }} className="muted">{rows.length} รายการ</span>
-            <Icon name="chevronRight" size={18} color="#6B6B75" />
+          <Link href="/mine" className="kv">
+            <span className="k-icon"><Icon name="box" /></span>
+            <span className="kv-main">ครุภัณฑ์ที่ฉันดูแล</span>
+            <span className="meta">{rows.length} รายการ</span>
+            <Icon name="chevronRight" size={18} color="var(--muted)" />
           </Link>
           {isAdmin(user) ? (
-            <Link href="/admin" className="kv" style={{ color: "inherit", textDecoration: "none", minHeight: 56 }}>
-              <span className="k-icon" style={{ width: "auto" }}><Icon name="wrench" /></span>
-              <span style={{ flex: 1, display: "flex", flexDirection: "column", lineHeight: 1.4 }}>
-                <span style={{ fontSize: 16 }}>ผู้ดูแลระบบ</span>
-                <span style={{ fontSize: 13.5 }} className="muted">จัดการผู้ใช้ ออกรหัสเชื่อม LINE และดูบันทึกการทำงาน</span>
+            <Link href="/admin" className="kv">
+              <span className="k-icon"><Icon name="wrench" /></span>
+              <span className="kv-main">
+                <span>ผู้ดูแลระบบ</span>
+                <span className="sub muted">จัดการผู้ใช้ ออกรหัสเชื่อม LINE และดูบันทึกการทำงาน</span>
               </span>
-              <Icon name="chevronRight" size={18} color="#6B6B75" />
+              <Icon name="chevronRight" size={18} color="var(--muted)" />
             </Link>
           ) : null}
-          <Link href="/account/history" className="kv" style={{ color: "inherit", textDecoration: "none", minHeight: 56 }}>
-            <span className="k-icon" style={{ width: "auto" }}><Icon name="clock" /></span>
-            <span style={{ flex: 1, display: "flex", flexDirection: "column", lineHeight: 1.4 }}>
-              <span style={{ fontSize: 16 }}>ประวัติของฉัน</span>
-              <span style={{ fontSize: 13.5 }} className="muted">ทบทวน ส่งต่อ รับ และย้ายห้องที่ฉันทำ</span>
+          <Link href="/account/history" className="kv">
+            <span className="k-icon"><Icon name="clock" /></span>
+            <span className="kv-main">
+              <span>ประวัติของฉัน</span>
+              <span className="sub muted">ทบทวน ส่งต่อ รับ และย้ายห้องที่ฉันทำ</span>
             </span>
-            <Icon name="chevronRight" size={18} color="#6B6B75" />
+            <Icon name="chevronRight" size={18} color="var(--muted)" />
           </Link>
-          <div className="kv" style={{ minHeight: 56 }}>
-            <span className="k-icon" style={{ width: "auto" }}><Icon name="chat" /></span>
-            <span style={{ flex: 1, display: "flex", flexDirection: "column", lineHeight: 1.4 }}>
-              <span style={{ fontSize: 16 }}>LINE</span>
+          <div className="kv">
+            <span className="k-icon"><Icon name="chat" /></span>
+            <span className="kv-main">
+              <span>LINE</span>
               {user.lineUserId ? (
-                <span style={{ fontSize: 13.5, fontWeight: 600 }} className="tone-ok">เชื่อมกับ {user.lineDisplayName ?? "LINE"} แล้ว</span>
+                <span className="sub tone-ok">เชื่อมกับ {user.lineDisplayName ?? "LINE"} แล้ว</span>
               ) : (
-                <span style={{ fontSize: 13.5, fontWeight: 600 }} className="tone-warn">ยังไม่เชื่อม LINE จะไม่ได้รับแจ้งเตือน</span>
+                <span className="sub tone-warn">ยังไม่เชื่อม LINE จะไม่ได้รับแจ้งเตือน</span>
               )}
             </span>
             {user.lineUserId ? (
@@ -88,15 +88,15 @@ export default async function AccountPage({
           </div>
         </div>
 
-        <p style={{ padding: "18px 4px 8px", fontSize: 15, fontWeight: 600 }} className="muted">แจ้งเตือนทาง LINE เมื่อ</p>
+        <h2 className="section-title">แจ้งเตือนทาง LINE เมื่อ</h2>
         <Prefs notifyReview={user.notifyReview} notifyResult={user.notifyResult} />
 
         <div className="card" style={{ marginTop: 12 }}>
-          <div className="kv" style={{ minHeight: 56 }}>
-            <span className="k-icon" style={{ width: "auto" }}><Icon name="help" /></span>
-            <span style={{ flex: 1, display: "flex", flexDirection: "column", lineHeight: 1.4 }}>
-              <span style={{ fontSize: 16 }}>ติดต่อผู้ดูแลระบบ</span>
-              <span style={{ fontSize: 13.5 }} className="muted">งานไอที ห้อง 213</span>
+          <div className="kv">
+            <span className="k-icon"><Icon name="help" /></span>
+            <span className="kv-main">
+              <span>ติดต่อผู้ดูแลระบบ</span>
+              <span className="sub muted">งานไอที ห้อง 213</span>
             </span>
           </div>
           <LogoutButton />

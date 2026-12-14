@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { AssetLabel } from "@/components/AssetLabel";
 import { Avatar, PageHead, Thumb } from "@/components/bits";
 import { Icon } from "@/components/Icon";
 import { requireUser } from "@/lib/auth";
-import { fmtDateTime, fmtDay, shortName } from "@/lib/format";
+import { fmtDay, fmtTime, shortName } from "@/lib/format";
 import { getRequestDetail, listRequests } from "@/services/queries";
 import { IncomingCard } from "./IncomingCard";
 
@@ -26,15 +27,18 @@ export default async function RequestsPage({
       {data.incomingPending.length ? (
         <>
           <h2 className="section-title">รอคุณตอบ</h2>
-          <div className="stack" style={{ margin: "0 16px" }}>
+          <div className="pad">
             {data.incomingPending.map((r) => (
               <IncomingCard
                 key={r.id}
                 id={r.id}
-                from={r.from}
-                createdAtText={fmtDateTime(r.createdAt)}
+                from={r.from.fullName}
+                fromName={shortName(r.from.fullName)}
+                createdAt={r.createdAt.toISOString()}
+                createdAtText={`${fmtDay(r.createdAt)} ${fmtTime(r.createdAt)}`}
                 reason={r.reason}
-                asset={r.asset}
+                assetName={r.asset.name}
+                label={<AssetLabel asset={r.asset} />}
                 fromRoomCode={r.fromRoomCode}
                 toRoomCode={r.toRoomCode}
               />
@@ -48,16 +52,18 @@ export default async function RequestsPage({
       {justAccepted && justAccepted.status === "accepted" && justAccepted.toUserId === user.id ? (
         <>
           <h2 className="section-title">เพิ่งตอบ</h2>
-          <div role="status" className="card" style={{ margin: "0 16px", padding: "14px 16px", display: "flex", gap: 12, alignItems: "center" }}>
-            <Thumb type={justAccepted.asset.type} size={52} />
-            <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
-              <span className="tone-ok" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 15.5, fontWeight: 600 }}>
-                <Icon name="check" size={17} stroke={2.6} />
-                คุณรับแล้ว
-              </span>
-              <span style={{ fontSize: 14.5 }}>
-                {justAccepted.asset.name} อยู่ในของคุณ ห้อง {justAccepted.currentRoomCode}
-              </span>
+          <div role="status" className="list">
+            <div className="item">
+              <Thumb type={justAccepted.asset.type} size={52} />
+              <div className="item-body">
+                <span className="status-line tone-ok">
+                  <Icon name="check" size={17} stroke={2.6} />
+                  คุณรับแล้ว
+                </span>
+                <span style={{ fontSize: 14.5 }}>
+                  {justAccepted.asset.name} อยู่ในของคุณ ห้อง {justAccepted.currentRoomCode}
+                </span>
+              </div>
             </div>
           </div>
         </>
@@ -71,7 +77,7 @@ export default async function RequestsPage({
               <Link key={r.id} href={`/requests/${r.id}`} className="item">
                 <Thumb type={r.asset.type} size={48} />
                 <span className="item-body">
-                  <span className="item-title" style={{ fontSize: 15 }}>{r.asset.name}</span>
+                  <span className="item-title">{r.asset.name}</span>
                   <span className="meta">
                     จาก{shortName(r.from.fullName)}{" "}
                     {r.status === "accepted"
@@ -81,7 +87,7 @@ export default async function RequestsPage({
                         : `ยกเลิกเมื่อ ${fmtDay(r.respondedAt!)}`}
                   </span>
                 </span>
-                <Icon name="chevronRight" size={18} color="#6B6B75" />
+                <Icon name="chevronRight" size={18} color="var(--muted)" />
               </Link>
             ))}
           </div>
@@ -96,21 +102,21 @@ export default async function RequestsPage({
       {data.outgoingPending.length ? (
         <div className="list">
           {data.outgoingPending.map((r) => (
-            <Link key={r.id} href={`/requests/${r.id}`} className="item" style={{ alignItems: "flex-start", padding: "12px 14px" }}>
+            <Link key={r.id} href={`/requests/${r.id}`} className="item top">
               <Thumb type={r.asset.type} size={56} />
-              <span className="item-body" style={{ gap: 2 }}>
-                <span className="item-title" style={{ fontSize: 16 }}>{r.asset.name}</span>
-                <span style={{ fontSize: 14 }} className="muted">
+              <span className="item-body">
+                <span className="item-title">{r.asset.name}</span>
+                <span className="meta">
                   ส่งให้{shortName(r.to.fullName)}
                   {r.toRoomCode ? ` และย้ายไปห้อง ${r.toRoomCode}` : ""}
                 </span>
-                <span className="tone-info" style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 4, fontSize: 14, fontWeight: 600 }}>
+                <span className="status-line tone-info">
                   <Icon name="clock" size={16} stroke={2.2} />
                   รอกดรับ ส่งเมื่อ {fmtDay(r.createdAt)}
                 </span>
                 {r.notification && r.notification.status !== "sent" ? (
-                  <span style={{ fontSize: 13.5, fontWeight: 600, color: "#9A3F00" }}>
-                    {r.to.hasLine ? "ส่งแจ้งเตือน LINE ไม่สำเร็จ" : "ผู้รับยังไม่เชื่อม LINE"} · ผู้รับยังเห็นคำขอบนเว็บ
+                  <span className="meta tone-warn">
+                    {r.to.hasLine ? "ส่งแจ้งเตือน LINE ไม่สำเร็จ" : "ผู้รับยังไม่เชื่อม LINE"} ผู้รับยังเห็นคำขอบนเว็บ
                   </span>
                 ) : null}
               </span>
@@ -127,26 +133,26 @@ export default async function RequestsPage({
           <h2 className="section-title">ปิดแล้ว</h2>
           <div className="list">
             {data.outgoingDone.map((r) => (
-              <Link key={r.id} href={`/requests/${r.id}`} className="item" style={{ alignItems: "flex-start", padding: "12px 14px" }}>
+              <Link key={r.id} href={`/requests/${r.id}`} className="item top">
                 <Thumb type={r.asset.type} size={56} />
-                <span className="item-body" style={{ gap: 2 }}>
-                  <span className="item-title" style={{ fontSize: 16 }}>{r.asset.name}</span>
-                  <span style={{ fontSize: 14 }} className="muted">
+                <span className="item-body">
+                  <span className="item-title">{r.asset.name}</span>
+                  <span className="meta">
                     ส่งให้{shortName(r.to.fullName)} {fmtDay(r.createdAt)}
                   </span>
                   {r.status === "rejected" ? (
                     <>
-                      <span className="tone-err" style={{ marginTop: 4, fontSize: 14, fontWeight: 600 }}>ไม่รับ เพราะ{r.responseReason}</span>
+                      <span className="status-line tone-err">ไม่รับ เพราะ{r.responseReason}</span>
                       <span className="meta">
                         {r.asset.custodianId === user.id ? `เครื่องยังอยู่กับคุณที่ห้อง ${r.currentRoomCode}` : `ปัจจุบันอยู่ห้อง ${r.currentRoomCode}`}
                       </span>
                     </>
                   ) : r.status === "accepted" ? (
-                    <span className="tone-ok" style={{ marginTop: 4, fontSize: 14, fontWeight: 600 }}>
+                    <span className="status-line tone-ok">
                       {shortName(r.to.fullName)}รับแล้ว {fmtDay(r.respondedAt!)}
                     </span>
                   ) : (
-                    <span className="muted" style={{ marginTop: 4, fontSize: 14, fontWeight: 600 }}>ยกเลิกแล้ว</span>
+                    <span className="status-line muted">ยกเลิกแล้ว</span>
                   )}
                 </span>
                 <Avatar person={r.to} size={32} />
@@ -161,7 +167,7 @@ export default async function RequestsPage({
   return (
     <div className="content">
       <PageHead title="คำขอ" />
-      <div role="tablist" aria-label="ประเภทคำขอ" className="seg mobile-only" style={{ margin: "2px 16px 0" }}>
+      <div role="tablist" aria-label="ประเภทคำขอ" className="seg mobile-only">
         <Link href="/requests" role="tab" aria-selected={tab === "in"} replace scroll={false}>
           ถึงฉัน{data.incomingPending.length ? ` ${data.incomingPending.length}` : ""}
         </Link>
@@ -173,11 +179,11 @@ export default async function RequestsPage({
       <div className="desk-only">
         <div className="desk-2">
           <div>
-            <h2 className="section-title strong" style={{ paddingTop: 8 }}>ถึงฉัน</h2>
+            <p className="column-head">ถึงฉัน</p>
             {incoming}
           </div>
           <div>
-            <h2 className="section-title strong" style={{ paddingTop: 8 }}>ที่ฉันส่ง</h2>
+            <p className="column-head">ที่ฉันส่ง</p>
             {outgoing}
           </div>
         </div>

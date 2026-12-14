@@ -9,7 +9,7 @@ export default async function NewRoundPage() {
   return (
     <>
       <TopBar title="เพิ่มรอบทบทวน" close="/admin/rounds" />
-      <div className="content narrow" style={{ display: "flex", flexDirection: "column", flex: "1 0 auto" }}>
+      <div className="content narrow fill">
         <RoundForm />
       </div>
     </>

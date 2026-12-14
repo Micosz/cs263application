@@ -69,7 +69,7 @@ export default async function AdminHomePage() {
     <>
       <TopBar title="ผู้ดูแลระบบ" back="/account" />
       <div className="content narrow">
-        <div className="list" style={{ marginTop: 16 }}>
+        <div className="list" style={{ marginTop: 14 }}>
           {sections.map((s) => (
             <Link key={s.href} href={s.href} className="item">
               <span className="k-icon admin-icon"><Icon name={s.icon} /></span>
@@ -77,7 +77,7 @@ export default async function AdminHomePage() {
                 <span className="item-title">{s.title}</span>
                 <span className="meta">{s.sub}</span>
               </span>
-              <Icon name="chevronRight" size={18} color="#6B6B75" />
+              <Icon name="chevronRight" size={18} color="var(--muted)" />
             </Link>
           ))}
         </div>

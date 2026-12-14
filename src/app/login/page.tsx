@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
+import { EntryBrand } from "@/components/bits";
 import { Icon } from "@/components/Icon";
 import { getCurrentUser, isDevLoginEnabled } from "@/lib/auth";
 import { isLineLoginConfigured } from "@/lib/line/config";
@@ -48,33 +49,25 @@ export default async function LoginPage({
   const error = sp.error ? ERRORS[sp.error] ?? ERRORS.line_failed : null;
 
   return (
-    <div style={{ minHeight: "100dvh", background: "#fff" }}>
-      <div className="content narrow" style={{ padding: "28px 24px 24px", display: "flex", flexDirection: "column", minHeight: "100dvh", maxWidth: 480 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/tu-seal.png" alt="ตรามหาวิทยาลัยธรรมศาสตร์" width={52} height={52} style={{ objectFit: "contain" }} />
-          <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.4 }}>
-            <span style={{ fontSize: 15, fontWeight: 600 }}>มหาวิทยาลัยธรรมศาสตร์</span>
-            <span style={{ fontSize: 14 }} className="muted">สาขาวิชาวิทยาการคอมพิวเตอร์</span>
-          </div>
-        </div>
-        <h1 style={{ marginTop: 20, fontSize: 28, fontWeight: 700, lineHeight: 1.3 }}>ระบบติดตามครุภัณฑ์</h1>
+    <div className="entry">
+      <main className="entry-body">
+        <EntryBrand />
+        <h1>ระบบติดตามครุภัณฑ์</h1>
 
         {error ? (
-          <div className="alert err" role="alert" style={{ margin: "20px 0 0" }}>
-            <Icon name="warning" size={19} color="#C3002F" />
+          <div className="alert err" role="alert" style={{ marginTop: 20 }}>
+            <Icon name="warning" size={19} color="var(--red)" />
             <span><strong>เข้าสู่ระบบไม่สำเร็จ</strong>{error}</span>
           </div>
         ) : null}
 
-        <div style={{ marginTop: 26, display: "flex", flexDirection: "column", gap: 14 }}>
+        <div className="stack" style={{ marginTop: 26, gap: 14 }}>
           <a
             href={`/api/auth/line/login?next=${encodeURIComponent(next)}`}
             className="btn line block"
-            style={{ height: 52 }}
             aria-disabled={!isLineLoginConfigured() || undefined}
           >
-            <Icon name="chat" size={20} color="#fff" />
+            <Icon name="chat" size={20} />
             เข้าสู่ระบบด้วย LINE
           </a>
           <p className="note">
@@ -85,10 +78,8 @@ export default async function LoginPage({
 
         {dev ? <DevLogin users={tagged} next={next} /> : null}
 
-        <p style={{ margin: "auto 0 0", paddingTop: 24, fontSize: 14, lineHeight: 1.6, textAlign: "center" }} className="muted">
-          เข้าไม่ได้ ติดต่อผู้ดูแลระบบ ห้อง 213
-        </p>
-      </div>
+        <p className="entry-foot">เข้าไม่ได้ ติดต่อผู้ดูแลระบบ ห้อง 213</p>
+      </main>
     </div>
   );
 }
