@@ -1,12 +1,16 @@
-import { asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { departments, users } from "@/db/schema";
+import { assetEvents, assets, assetTypes, departments, rooms, users } from "@/db/schema";
 import { Errors } from "@/lib/errors";
 import { avatarFor } from "./admin";
 import { logAdminAction, userLabel } from "./audit";
 
 /** ชื่อผู้ใช้ที่ระบบออกให้เอง: user1, user2, … */
 export const SELF_SIGNUP_PREFIX = "user";
+
+/** ครุภัณฑ์ตัวอย่างที่สร้างให้ผู้ใช้ใหม่ถือไว้ทดลองส่งต่อ/ทบทวน (ใช้ประเภทเหล่านี้ก่อน ถ้าไม่มีใช้ประเภทแรก ๆ แทน) */
+const STARTER_TYPES = ["laptop", "monitor", "chair"];
+const STARTER_COUNT = 3;
 
 /**
  * เปิดให้คนที่ล็อกอิน LINE แล้วแต่ยังไม่มีบัญชี สร้างบัญชีเองได้ทันทีโดยไม่ต้องใช้รหัสจากผู้ดูแลระบบ
@@ -56,10 +60,55 @@ export async function signUpWithLine(line: { sub: string; name: string }) {
         lineLinkedAt: new Date(),
       })
       .returning();
+    const starter = await createStarterAssets(tx, u);
     await logAdminAction(tx, null, "user.self_signup", { type: "user", id: u.id, label: userLabel(u) }, {
       role: u.role,
       departmentId: u.departmentId,
+      starterAssets: starter.map((a) => a.code),
     });
     return u;
   });
+}
+
+type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+
+/**
+ * สร้างครุภัณฑ์ตัวอย่างใหม่ให้ผู้ใช้ที่สมัครเอง (ไม่ดึงของผู้ใช้อื่นมา) อยู่ห้องแรกที่เปิดใช้ในสาขาของผู้ใช้
+ * เลขครุภัณฑ์ DEMO-<ชื่อผู้ใช้>-<ลำดับ> บันทึกประวัติ "created" โดยผู้ใช้คนนั้น ถ้าไม่มีห้องหรือประเภทก็ข้าม
+ */
+async function createStarterAssets(tx: Tx, u: { id: string; username: string; departmentId: number }) {
+  const [room] = await tx
+    .select({ id: rooms.id })
+    .from(rooms)
+    .where(and(eq(rooms.departmentId, u.departmentId), eq(rooms.active, true)))
+    .orderBy(asc(rooms.code))
+    .limit(1);
+  if (!room) return [];
+  const preferred = await tx.select().from(assetTypes).where(inArray(assetTypes.key, STARTER_TYPES));
+  const types = preferred.length
+    ? STARTER_TYPES.flatMap((k) => preferred.filter((t) => t.key === k))
+    : await tx.select().from(assetTypes).orderBy(asc(assetTypes.sort), asc(assetTypes.key)).limit(STARTER_COUNT);
+  if (!types.length) return [];
+  const created = await tx
+    .insert(assets)
+    .values(
+      Array.from({ length: STARTER_COUNT }, (_, i) => {
+        const t = types[i % types.length];
+        return {
+          code: `DEMO-${u.username.toUpperCase()}-${i + 1}`,
+          name: `${t.label} (ตัวอย่าง)`,
+          typeKey: t.key,
+          roomId: room.id,
+          custodianId: u.id,
+        };
+      }),
+    )
+    .onConflictDoNothing({ target: assets.code })
+    .returning();
+  if (created.length) {
+    await tx.insert(assetEvents).values(
+      created.map((a) => ({ assetId: a.id, kind: "created" as const, actorId: u.id, toRoomId: room.id, toUserId: u.id })),
+    );
+  }
+  return created;
 }

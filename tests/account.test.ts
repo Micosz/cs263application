@@ -59,6 +59,12 @@ describe("สร้างบัญชีเองจาก LINE", () => {
     await getDb().insert(users).values({ username: "user7", fullName: "x", departmentId: u1.departmentId });
     const u2 = await signUpWithLine({ sub: "U-new-2", name: "" });
     expect(u2).toMatchObject({ username: "user8", fullName: "ผู้ใช้ 8" });
+    const { assets: assetsT, assetEvents } = await import("@/db/schema");
+    const mine = await getDb().select().from(assetsT).where(eq(assetsT.custodianId, u1.id));
+    expect(mine.map((a) => a.code).sort()).toEqual(["DEMO-USER1-1", "DEMO-USER1-2", "DEMO-USER1-3"]);
+    expect(mine.every((a) => a.roomId === f.r101.id && a.typeKey === "laptop")).toBe(true);
+    const ev = await getDb().select().from(assetEvents).where(eq(assetEvents.actorId, u1.id));
+    expect(ev).toHaveLength(3);
     const logs = await getDb().select().from(adminAuditLog);
     expect(logs.filter((l) => l.action === "user.self_signup")).toHaveLength(2);
   });
