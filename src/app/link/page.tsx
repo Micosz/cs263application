@@ -3,6 +3,7 @@ import { EntryBrand, StateCard } from "@/components/bits";
 import { Icon } from "@/components/Icon";
 import { safeNext } from "@/lib/safe-next";
 import { getPendingLine } from "@/lib/session";
+import { selfSignupEnabled } from "@/services/self-signup";
 import { LinkForm } from "./LinkForm";
 
 export const metadata = { title: "เชื่อมบัญชี" };
@@ -18,7 +19,7 @@ export default async function LinkPage({ searchParams }: { searchParams: Promise
           <Link href="/login" className="icon-btn" aria-label="ปิด"><Icon name="close" stroke={2.2} /></Link>
         </EntryBrand>
         {pending ? (
-          <LinkForm lineName={pending.name} next={next} />
+          <LinkForm lineName={pending.name} next={next} allowSignup={selfSignupEnabled()} />
         ) : (
           <StateCard
             title="LINE นี้ยังไม่เชื่อมบัญชี"

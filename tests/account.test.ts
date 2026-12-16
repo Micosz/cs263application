@@ -49,3 +49,34 @@ describe("ผูก LINE กับบัญชีในระบบ", () => {
     expect(verifyPayload(`${body}.x${sig}`)).toBeNull();
   });
 });
+
+describe("สร้างบัญชีเองจาก LINE", () => {
+  it("ได้ชื่อผู้ใช้ว่างตัวถัดไป ผูก LINE ทันที เป็น staff และบันทึก audit", async () => {
+    const { signUpWithLine } = await import("@/services/self-signup");
+    const { adminAuditLog } = await import("@/db/schema");
+    const u1 = await signUpWithLine({ sub: "U-new-1", name: "เพื่อน หนึ่ง" });
+    expect(u1).toMatchObject({ username: "user1", fullName: "เพื่อน หนึ่ง", role: "staff", lineUserId: "U-new-1" });
+    await getDb().insert(users).values({ username: "user7", fullName: "x", departmentId: u1.departmentId });
+    const u2 = await signUpWithLine({ sub: "U-new-2", name: "" });
+    expect(u2).toMatchObject({ username: "user8", fullName: "ผู้ใช้ 8" });
+    const logs = await getDb().select().from(adminAuditLog);
+    expect(logs.filter((l) => l.action === "user.self_signup")).toHaveLength(2);
+  });
+
+  it("LINE ที่ผูกแล้วสร้างบัญชีซ้ำไม่ได้ และสมัครพร้อมกันได้ชื่อไม่ซ้ำ", async () => {
+    const { signUpWithLine } = await import("@/services/self-signup");
+    await expect(signUpWithLine({ sub: "U-line-a", name: "A" })).rejects.toThrow("เชื่อมกับผู้ใช้อื่น");
+    const all = await Promise.all([1, 2, 3].map((i) => signUpWithLine({ sub: `U-p-${i}`, name: `P${i}` })));
+    expect(new Set(all.map((u) => u.username))).toEqual(new Set(["user1", "user2", "user3"]));
+  });
+
+  it("ปิดได้ด้วย LINE_SELF_SIGNUP=off", async () => {
+    const { signUpWithLine } = await import("@/services/self-signup");
+    process.env.LINE_SELF_SIGNUP = "off";
+    try {
+      await expect(signUpWithLine({ sub: "U-z", name: "Z" })).rejects.toThrow("ไม่เปิดให้สร้างบัญชีเอง");
+    } finally {
+      delete process.env.LINE_SELF_SIGNUP;
+    }
+  });
+});
