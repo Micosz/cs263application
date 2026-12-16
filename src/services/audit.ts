@@ -17,6 +17,7 @@ export const ADMIN_ACTION_LABELS = {
   "user.link_code": "ออกรหัสเชื่อมบัญชี LINE",
   "user.unlink_line": "ยกเลิกการเชื่อม LINE",
   "user.make_admin": "ตั้งเป็นผู้ดูแลระบบด้วยสคริปต์",
+  "user.self_signup": "สร้างบัญชีเองจาก LINE",
   "round.create": "เพิ่มรอบทบทวน",
   "round.update": "แก้ไขรอบทบทวน",
   "round.delete": "ลบรอบทบทวน",

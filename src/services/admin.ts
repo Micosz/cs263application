@@ -57,7 +57,7 @@ const AVATARS: [string, string][] = [
   ["#DCECEE", "#245F66"],
   ["#E3E3EA", "#3A3A48"],
 ];
-function avatarFor(username: string) {
+export function avatarFor(username: string) {
   let h = 0;
   for (const ch of username) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return AVATARS[h % AVATARS.length];

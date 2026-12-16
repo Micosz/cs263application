@@ -5,12 +5,23 @@ import { usePost } from "@/components/client";
 import { Icon } from "@/components/Icon";
 
 /** เชื่อม LINE กับบัญชีของคุณ */
-export function LinkForm({ lineName, next }: { lineName: string; next: string }) {
+export function LinkForm({ lineName, next, allowSignup }: { lineName: string; next: string; allowSignup: boolean }) {
+  const [mode, setMode] = useState<"signup" | "code">(allowSignup ? "signup" : "code");
   const [username, setUsername] = useState("");
   const [code, setCode] = useState("");
   const [touched, setTouched] = useState(false);
   const [done, setDone] = useState<string | null>(null);
+  const [newUsername, setNewUsername] = useState<string | null>(null);
   const post = usePost<{ fullName: string }>();
+  const signup = usePost<{ fullName: string; username: string }>();
+
+  async function startNow() {
+    const r = await signup.run("/api/auth/signup", {});
+    if (r) {
+      setNewUsername(r.username);
+      setDone(r.fullName);
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -28,13 +39,48 @@ export function LinkForm({ lineName, next }: { lineName: string; next: string })
           <p>จะเริ่มแจ้งเตือนทาง LINE ตั้งแต่ตอนนี้</p>
           <div className="card pad16">
             <b>{done}</b>
-            <span className="meta" style={{ display: "block" }}>เชื่อมกับ LINE {lineName}</span>
+            <span className="meta" style={{ display: "block" }}>
+              {newUsername ? `ชื่อผู้ใช้ ${newUsername} · ` : ""}เชื่อมกับ LINE {lineName}
+            </span>
           </div>
         </div>
         <div className="actionbar">
           <a href={next} className="btn">ไปต่อ</a>
         </div>
       </>
+    );
+  }
+
+  if (mode === "signup") {
+    return (
+      <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+        <div className="fill-body">
+          <h1>เริ่มใช้งานด้วย LINE</h1>
+          <p className="lead">ระบบจะสร้างบัญชีใหม่ให้ทันที พร้อมชื่อผู้ใช้ว่างตัวถัดไป</p>
+          <div className="card kv" style={{ marginTop: 18 }}>
+            <span className="k-icon"><Icon name="chat" /></span>
+            <span className="kv-main">
+              <span className="k">บัญชี LINE นี้</span>
+              <span className="v">{lineName}</span>
+            </span>
+          </div>
+          {signup.error ? <p className="field-error" role="alert" style={{ marginTop: 14 }}>{signup.error.error}</p> : null}
+          <p className="note" style={{ margin: "14px 0 0", fontSize: 14 }}>
+            <Icon name="info" size={18} />
+            <span>
+              มีบัญชีที่ผู้ดูแลระบบสร้างไว้ให้แล้ว?{" "}
+              <button type="button" className="link-btn" style={{ minHeight: 0 }} onClick={() => setMode("code")}>
+                ใช้รหัสเชื่อมบัญชี
+              </button>
+            </span>
+          </p>
+        </div>
+        <div className="actionbar">
+          <button type="button" className="btn" disabled={signup.pending} onClick={startNow}>
+            {signup.pending ? "กำลังสร้างบัญชี…" : "เข้าใช้งานเลย"}
+          </button>
+        </div>
+      </div>
     );
   }
 
@@ -82,7 +128,17 @@ export function LinkForm({ lineName, next }: { lineName: string; next: string })
         </div>
         <p className="note" style={{ margin: "14px 0 0", fontSize: 14 }}>
           <Icon name="info" size={18} />
-          <span>รหัสเชื่อมบัญชีได้จากผู้ดูแลระบบ ใช้ได้ครั้งเดียว ระบบไม่ขอรหัสผ่านทางข้อความในแชท ยกเลิกการเชื่อมได้ทุกเมื่อในหน้าบัญชี</span>
+          <span>
+            รหัสเชื่อมบัญชีได้จากผู้ดูแลระบบ ใช้ได้ครั้งเดียว ระบบไม่ขอรหัสผ่านทางข้อความในแชท ยกเลิกการเชื่อมได้ทุกเมื่อในหน้าบัญชี
+            {allowSignup ? (
+              <>
+                {" "}
+                <button type="button" className="link-btn" style={{ minHeight: 0 }} onClick={() => setMode("signup")}>
+                  ยังไม่มีบัญชี? เข้าใช้งานเลย
+                </button>
+              </>
+            ) : null}
+          </span>
         </p>
       </div>
       <div className="actionbar">
