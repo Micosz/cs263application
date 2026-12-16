@@ -118,6 +118,8 @@ body.print .slide:last-of-type{page-break-after:auto;break-after:auto}
 #viewport>.slide.leaving{visibility:visible}
 #viewport>.slide.active{z-index:1}
 .dive-ghost{position:absolute;left:0;top:0;transform-origin:0 0;visibility:visible!important}
+/* a screen that is already on: the next slide sits in it from the first frame and follows the parent slide visibility */
+.cam>.slide.dive-ghost.screen-on{visibility:inherit!important}
 body.diving .next-control{opacity:0}
 /* zoom a rasterised layer instead of repainting the slide at 10x+ every frame */
 body.diving #viewport>.slide .cam{will-change:transform}
@@ -217,10 +219,10 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
     }
    ],
    "cam0": {
-    "x": 56,
-    "y": 40,
-    "w": 1544,
-    "h": 868.5
+    "x": 318,
+    "y": 100,
+    "w": 1282,
+    "h": 721.1
    },
    "dive": {
     "quad": [
@@ -241,9 +243,10 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
       543.3
      ]
     ],
-    "ms": 1600
+    "ms": 1600,
+    "screenOn": true
    },
-   "notes": "[คน 1  ไม่มีคลิกในหน้า  กดถัดไปแล้วกล้องซูมเอง ประมาณ 2 วินาที]\n\nเปิดด้วยภาพหน้าสำนักงานภาคภาพเดิมจากกลางภาค ในแผงโต๊ะฝั่งขวายังมีภาพคอมกับไฟล์ Excel ที่ตอนกลางภาคเราซูมเข้าไป อาจารย์จะคิดว่ารอบนี้ก็ไปตรงนั้น\nจอทีวีทางซ้ายอยู่ในภาพตั้งแต่แรก ชิดขอบจนไม่มีใครสังเกต กดถัดไป กล้องซูมเข้าจอทีวีนั้น แล้วเข้าหน้าปกแทน\nระหว่างกล้องวิ่งไม่ต้องพูด"
+   "notes": "[คน 1  ไม่มีคลิกในหน้า  กดถัดไปแล้วกล้องซูมเอง ประมาณ 2 วินาที]\n\nเปิดด้วยภาพหน้าสำนักงานภาคภาพเดิมจากกลางภาค ในแผงโต๊ะฝั่งขวายังมีภาพคอมกับไฟล์ Excel ที่ตอนกลางภาคเราซูมเข้าไป อาจารย์จะคิดว่ารอบนี้ก็ไปตรงนั้น\nจอทีวีทางซ้ายเปิดหน้าปกอยู่แล้วตั้งแต่แรก แต่อยู่ชิดขอบจนเห็นแค่ขาวๆ กดถัดไป กล้องซูมเข้าจอทีวีนั้น แล้วเข้าหน้าปกแทน\nระหว่างกล้องวิ่งไม่ต้องพูด"
   },
   {
    "id": "cover",
@@ -4598,6 +4601,8 @@ function build(s,i,frame,live){
 }
 function makeFrame(i,live){const f=document.createElement('section');f.className='slide';f.dataset.index=i;if(slides[i].section)f.dataset.sec=slides[i].section;f.setAttribute('aria-label',slides[i].title);const c=document.createElement('div');c.className='cam';f.appendChild(c);f.cam=c;build(slides[i],i,c,live);return f}
 slides.forEach((s,i)=>{const f=makeFrame(i,true);viewport.appendChild(f);frames.push(f)});
+// screens that are already on: put the next slide into the screen now
+slides.forEach((s,i)=>{if(s.dive&&s.dive.screenOn&&i<slides.length-1){const g=makeFrame(i+1,false);g.classList.add('dive-ghost','screen-on');g.style.transform=quadMatrix(s.dive.quad);g.cam.style.transform=camT(camAt(slides[i+1],0));frames[i].cam.appendChild(g)}});
 function fit(){if(PRINT)return;const k=Math.min(viewport.clientWidth/1600,viewport.clientHeight/900);
  const t=`translate(${(viewport.clientWidth-1600*k)/2}px,${(viewport.clientHeight-900*k)/2}px) scale(${k})`;frames.forEach(f=>f.style.transform=t)}
 function inRange(spec,cur){const [a,b]=spec.split(',').map(v=>v===''?NaN:+v);return cur>=a&&(isNaN(b)||cur<=b)}
@@ -4639,14 +4644,14 @@ function quadMatrix(q){const src=[[0,0],[1600,0],[1600,900],[0,900]],A=[];
 function grow(r,f){return{x:r.x+r.w*(1-f)/2,y:r.y+r.h*(1-f)/2,w:r.w*f,h:r.h*f}}
 function runDive(i){if(!document.body.classList.contains('diving')){diving=true;document.body.classList.add('diving');requestAnimationFrame(()=>requestAnimationFrame(()=>runDive(i)));return}
  const s=slides[i],dv=s.dive,f=frames[i];
- const g=makeFrame(i+1,false);g.classList.add('dive-ghost');g.style.transform=quadMatrix(dv.quad);g.cam.style.transform=camT(camAt(slides[i+1],0));f.cam.appendChild(g);
+ let g=f.cam.querySelector(':scope>.dive-ghost');const keep=!!g;if(!g){g=makeFrame(i+1,false);g.classList.add('dive-ghost');g.style.transform=quadMatrix(dv.quad);g.cam.style.transform=camT(camAt(slides[i+1],0));f.cam.appendChild(g)}
  const xs=dv.quad.map(p=>p[0]),ys=dv.quad.map(p=>p[1]),bb={x:Math.min(...xs),y:Math.min(...ys)};bb.w=Math.max(...xs)-bb.x;bb.h=Math.max(...ys)-bb.y;
  const kf=[{transform:f.cam.style.transform||camT(null),offset:0}];
  if(dv.feint)kf.push({transform:camT(dv.feint),offset:.34,easing:'ease-in-out'},{transform:camT(grow(dv.feint,1.12)),offset:.44,easing:'ease-in-out'},{transform:camT(dv.feint),offset:.5},{transform:camT(grow(dv.feint,1.35)),offset:.58,easing:'cubic-bezier(.5,0,.2,1)'});
  kf.push({transform:camT(bb,true),offset:1});
  const a=f.cam.animate(kf,{duration:dv.ms||(dv.feint?3400:1800),easing:'cubic-bezier(.55,0,.3,1)',fill:'forwards'});
  a.onfinish=()=>{f.classList.add('leaving');show(i+1,0);
-  frames[i+1].animate([{opacity:0},{opacity:1}],{duration:260}).onfinish=()=>{f.classList.remove('leaving');a.cancel();g.remove();diving=false;document.body.classList.remove('diving')}}}
+  frames[i+1].animate([{opacity:0},{opacity:1}],{duration:260}).onfinish=()=>{f.classList.remove('leaving');a.cancel();if(!keep)g.remove();diving=false;document.body.classList.remove('diving')}}}
 /* ---------- navigation ---------- */
 function show(i,k=0,opt={}){
  if(i<0||i>=slides.length)return;closeZoom();
