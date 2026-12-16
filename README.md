@@ -4,7 +4,7 @@
 
 # ระบบจัดการและติดตามครุภัณฑ์ พร้อมการแจ้งเตือนผ่าน LINE
 
-โครงงานรายวิชา **CS263 Software Requirement Specification** · กลุ่ม 5 (ภาคพิเศษ)<br>
+โครงงานรายวิชา **CS263 Software Requirement Specification** · กลุ่ม 5 <br>
 สาขาวิชาวิทยาการคอมพิวเตอร์ มหาวิทยาลัยธรรมศาสตร์
 
 **[🌐 เปิดเว็บแอป](https://cs263application.vercel.app)** · **[🎞️ เปิดสไลด์นำเสนอ](https://cs263application.vercel.app/slides)** · **[📄 รายงานฉบับสมบูรณ์ (PDF)](docs/report/5_finalProject_report.pdf)**
