@@ -1,69 +1,82 @@
-# ภาพที่ต้องเจนเพิ่มสำหรับสไลด์ปลายภาค
+# ภาพที่ต้องเจนสำหรับสไลด์ปลายภาค
 
-สไลด์ใช้ได้แล้วโดยไม่ต้องมีภาพพวกนี้ ทุกภาพเป็นตัวอัปเกรดแทนภาพหรือไอคอนที่ใช้อยู่ ภาพอ้างอิงอยู่ในโฟลเดอร์ `image-refs/`
+ทุกภาพคือภาพเดิมจากสไลด์กลางภาค วาดใหม่ให้เข้ากับธีมลายเส้น แต่คงมุมกล้องและตำแหน่งของเดิมไว้ ให้อาจารย์จำได้
+เปิด `image-pack/index.html` ดูภาพเดิมคู่กับ prompt และปุ่มคัดลอก ภาพเดิมอยู่ในโฟลเดอร์ `image-pack/` ชื่อ `*_ref.jpg`
 
-ธีมของเด็คคือ Stardew Valley ภาพที่เจนควรเป็น pixel art โทนอบอุ่นแบบเดียวกัน แต่ห้ามมีตัวละครหรือโลโก้ของเกม ใช้ภาพในเกมเป็นแค่ตัวอย่างลายเส้น
+วิธีใช้: แนบภาพเดิมเป็นภาพอ้างอิง (image to image) แล้ววาง prompt ของข้อนั้น ถ้าอยากได้แบบภาพถ่ายเหมือนเดิม ให้ลบประโยคตั้งแต่ Redraw it as ออก
+G1 G2 G3 เป็นจุดซูมหลอก เปลี่ยนภาพแล้วต้องวัดตำแหน่งจอใหม่ แก้ `cam0` และ `dive` ของสไลด์ `intro`, `cover`, `scene`
 
-วิธีใส่ภาพเข้าเด็ค: แปลงเป็น WebP แล้วแทนค่าในก้อน `deck-assets` ของ `public/slides/index.html` ตามชื่อ asset ในตาราง ขนาดภาพควรมีสัดส่วนเท่ากับช่องที่ระบุ
-
-| รหัส | ใช้ที่ | แทน asset | สัดส่วน | ภาพอ้างอิง |
+| รหัส | ภาพ | ใช้ที่ | สัดส่วน | ต้องมี |
 |---|---|---|---|---|
-| G1 | หน้าปก ภาพโต๊ะคอม | `cover` | 16:9 | `g1_cover_current.jpg`, `style_panorama.png` |
-| G2 | หน้า 1 กล่อง 2–3 สัปดาห์ | ใหม่ วางในกล่องซ้ายล่าง | 1:1 | `g2_corridor.jpg`, `style_portraits.png` |
-| G3 | หน้า 2 รูปคน 3 บทบาท | `sd-lewis`, `sd-penny`, `sd-robin` | 1:1 สามภาพ | `style_portraits.png` |
-| G4 | หน้า 10 หัวคอลัมน์ | `sd-parsnip`, `sd-seeds`, `sd-trash` | 1:1 สามภาพ | `style_icons.png` |
-| G5 | หน้าขอบคุณ ฉากหลังตอนถามตอบ | `sd-pano` บนหน้าขอบคุณ | 16:9 | `g5_lab.jpg`, `style_panorama.png` |
+| G1 | ฉากเปิด หน้าสำนักงานภาค | ฉากเปิด (แทน asset sd-office) | 16:9 ขนาด 1672x941 | ต้องมีตู้จอ kiosk ทางซ้ายตำแหน่งเดิม (จุดซูมเข้าหน้าปก) และป้ายสีแดงเหนือกระจกเหมือนเดิม |
+| G2 | หน้าปก โต๊ะคอม | หน้าปกและหน้าขอบคุณ (แทน asset cover) | 16:9 ขนาด 1672x941 | ต้องมีจอใหญ่ขวาบนและโน้ตบุ๊กซ้ายล่างตำแหน่งเดิม จอทั้งสองว่างสีเข้ม (จุดซูมหลอกกับจุดซูมจริง) |
+| G3 | ห้องแล็บตอนตรวจนับ | หน้า 1 ปัญหาตอนตรวจนับ (แทน asset lab) | 16:9 ขนาด 1672x941 | ต้องมีจอโปรเจกเตอร์ตรงกลางบน และรูปกรอบเล็กบนผนังซ้ายข้างต้นไม้ตำแหน่งเดิม (จุดซูมหลอกกับจุดซูมจริง) |
+| G4 | ทางเดินหน้าห้อง | หน้า 1 กล่อง 2–3 สัปดาห์ หรือหน้า 2 (ภาพใหม่) | กว้าง 3:1 ขนาด 2172x724 | ประตูไม้เหมือนกันเรียงยาว เป็นภาพที่อาจารย์เห็นตอนเล่าว่าต้องเดินหาทีละห้อง |
+| G5 | จอคอมกับไฟล์ Excel | หน้า 1 ข้างตาราง Excel (ภาพใหม่) | 16:9 ขนาด 1672x941 | จอกลางภาพว่างไว้ ผมจะวางตาราง Excel ลงในจอเอง |
+| G6 | คน 3 คนกับโต๊ะทำงาน | หน้า 2 ผู้ได้รับผลกระทบ (แทนไอคอนคน 3 อัน) | 3:2 ขนาด 1536x1024 | คน 3 คนแยกกันชัด ซ้ายนั่งกับโน้ตบุ๊ก กลางนั่งกับคอม ขวายืนถือแท็บเล็ต |
+| G7 | มือถือ โน้ตบุ๊ก และแจ้งเตือน | หน้า 4 ทางออก ตรงกลาง (ภาพใหม่) | 1:1 ขนาด 1254x1254 | มีมือถือที่มีการแจ้งเตือน ลูกศรส่งต่อไปโน้ตบุ๊ก เหมือนภาพเดิม |
+| G8 | จอหลายเครื่องกับเครื่องหมายถูก | หน้า 11 การวัดผล หรือหน้าขอบคุณ (ภาพใหม่) | 1:1 ขนาด 1254x1254 | จอ โน้ตบุ๊ก มือถือ แท็บเล็ต มีเครื่องหมายถูก และแม่กุญแจ เหมือนภาพเดิม |
 
-## G1 ภาพโต๊ะคอมบนหน้าปก
+## G1 ฉากเปิด หน้าสำนักงานภาค
 
-ข้อควรระวัง: ภาพนี้คือจุดซูมหลอกของหน้าปก ต้องมีจอใหญ่ด้านบนและโน้ตบุ๊กด้านล่างซ้ายเหมือนภาพเดิม ถ้าเปลี่ยนภาพต้องวัดมุมจอใหม่ แล้วแก้ `dive.feint` (จอใหญ่) กับ `dive.quad` (จอโน้ตบุ๊ก) ของสไลด์ `cover`
-
-```
-Cozy pixel art illustration in the style of a 16-bit farming life-sim game, a small office desk set:
-a large desktop monitor on a stand at the upper right with a dark blank screen facing the viewer,
-an open laptop at the lower left with a dark blank screen facing the viewer, a green office chair,
-a small projector in front, a potted plant, warm cream background, soft lighting, clean edges,
-both screens clearly rectangular and fully visible, no text, no logos, no characters, 16:9
-```
-
-## G2 กรรมการเดินหาของตามห้อง
+ภาพอ้างอิง `image-pack/G1_office_ref.jpg`
 
 ```
-Cozy pixel art scene in the style of a 16-bit farming life-sim game, a tired inspector holding a
-clipboard walks down a long university corridor with many identical wooden doors, small question
-marks float above the doors, a laptop and a projector are missing from a room, warm palette,
-original character design, no text, no logos, square 1:1
+Use the attached reference image. Keep the same camera angle, framing, layout and object positions so it is instantly recognizable as the same picture. Keep the white kiosk stand with a dark rectangular screen at the far left in exactly the same place, the long glass wall, the red sign band above the glass (leave the band empty), the reception counter and shelves on the right, the two armchairs in front. Redraw it as a clean hand-drawn doodle illustration: black ink outlines of even weight, plain white background, flat fills, light grey for shadows, one accent color yellow #FFD13F used sparingly, no gradients, no photo texture, no text, no letters, no logos, no watermark.
 ```
 
-## G3 รูปคน 3 บทบาท (แทนชาวเมืองจากเกม)
+## G2 หน้าปก โต๊ะคอม
 
-เจนทีละภาพ ใช้ลายเส้นเดียวกัน กรอบสี่เหลี่ยม ไม่มีพื้นหลังหรือพื้นหลังสีเดียว
-
-```
-Pixel art character portrait, 64x64 style upscaled, bust shot, in the style of 16-bit farming
-life-sim dialogue portraits, original character, no text:
-1) an older university inspector with glasses and a clipboard, kind but tired
-2) a young lecturer holding a laptop, friendly, main character energy
-3) a system administrator with a headset and a key ring, calm
-```
-
-## G4 ไอคอนหัวคอลัมน์ Release 1
+ภาพอ้างอิง `image-pack/G2_cover_desk_ref.jpg`
 
 ```
-Three pixel art item icons, 16x16 style upscaled, 16-bit farming game inventory icon style,
-transparent background, no text:
-1) a fully grown harvested crop in a small crate (done now)
-2) a seed packet with a small calendar tag (next release)
-3) a small wooden bin with crossed-out paper (not doing)
+Use the attached reference image. Keep the same camera angle, framing, layout and object positions so it is instantly recognizable as the same picture. Keep the large desktop monitor at the upper right with a dark blank screen facing the viewer, the open laptop at the lower left with a dark blank screen facing the viewer, the green office chair, the small projector in front, the phone on the right and the potted plant, all in the same positions. Redraw it as a clean hand-drawn doodle illustration: black ink outlines of even weight, plain white background, flat fills, light grey for shadows, one accent color yellow #FFD13F used sparingly, no gradients, no photo texture, no text, no letters, no logos, no watermark.
 ```
 
-## G5 ฉากหลังหน้าขอบคุณตอนถามตอบ
+## G3 ห้องแล็บตอนตรวจนับ
+
+ภาพอ้างอิง `image-pack/G3_lab_ref.jpg`
 
 ```
-Cozy pixel art panorama in the style of a 16-bit farming life-sim game, a university computer lab
-at dusk seen through a large window, rows of desks with monitors, a projector screen glowing softly,
-fireflies outside, calm and quiet mood, plenty of empty space in the upper left for a title,
-no text, no logos, no characters from existing games, 16:9
+Use the attached reference image. Keep the same camera angle, framing, layout and object positions so it is instantly recognizable as the same picture. Keep the blank white projector screen at the top centre with the two speakers, the small framed picture on the left wall next to the potted plant in exactly the same place, the window on the far left, and the rows of desks with monitors and office chairs. Redraw it as a clean hand-drawn doodle illustration: black ink outlines of even weight, plain white background, flat fills, light grey for shadows, one accent color yellow #FFD13F used sparingly, no gradients, no photo texture, no text, no letters, no logos, no watermark.
 ```
 
-ภาพในเกมที่ใช้ตกแต่งสไลด์ถอดมาจากไฟล์เกม Stardew Valley เป็นลิขสิทธิ์ของ ConcernedApe ใช้เพื่อการนำเสนอในวิชาเท่านั้น
+## G4 ทางเดินหน้าห้อง
+
+ภาพอ้างอิง `image-pack/G4_corridor_ref.jpg`
+
+```
+Use the attached reference image. Keep the same camera angle, framing, layout and object positions so it is instantly recognizable as the same picture. Keep the long row of identical wooden doors with frosted glass windows between them, the empty shiny floor and the ceiling lights. Add a few small question marks floating above the doors. Redraw it as a clean hand-drawn doodle illustration: black ink outlines of even weight, plain white background, flat fills, light grey for shadows, one accent color yellow #FFD13F used sparingly, no gradients, no photo texture, no text, no letters, no logos, no watermark.
+```
+
+## G5 จอคอมกับไฟล์ Excel
+
+ภาพอ้างอิง `image-pack/G5_desk_monitor_ref.jpg`
+
+```
+Use the attached reference image. Keep the same camera angle, framing, layout and object positions so it is instantly recognizable as the same picture. Keep the monitor in the centre with a blank white screen, the keyboard and mouse on the wooden desk, the plant and window on the left and the bookshelf behind. Redraw it as a clean hand-drawn doodle illustration: black ink outlines of even weight, plain white background, flat fills, light grey for shadows, one accent color yellow #FFD13F used sparingly, no gradients, no photo texture, no text, no letters, no logos, no watermark.
+```
+
+## G6 คน 3 คนกับโต๊ะทำงาน
+
+ภาพอ้างอิง `image-pack/G6_people_ref.jpg`
+
+```
+Use the attached reference image. Keep the same camera angle, framing, layout and object positions so it is instantly recognizable as the same picture. Keep the three people in the same poses: one sitting with a laptop on the left, one at a desktop computer in the middle, one standing on the right holding a tablet, on the same raised platform. Redraw it as a clean hand-drawn doodle illustration: black ink outlines of even weight, plain white background, flat fills, light grey for shadows, one accent color yellow #FFD13F used sparingly, no gradients, no photo texture, no text, no letters, no logos, no watermark.
+```
+
+## G7 มือถือ โน้ตบุ๊ก และแจ้งเตือน
+
+ภาพอ้างอิง `image-pack/G7_system_ref.jpg`
+
+```
+Use the attached reference image. Keep the same camera angle, framing, layout and object positions so it is instantly recognizable as the same picture. Keep the phone on the left showing a chat notification, the curved arrow pointing to the laptop, the laptop and monitor in the middle and the small labelled boxes in front, on the same round platform. Leave every screen simple and without text. Redraw it as a clean hand-drawn doodle illustration: black ink outlines of even weight, plain white background, flat fills, light grey for shadows, one accent color yellow #FFD13F used sparingly, no gradients, no photo texture, no text, no letters, no logos, no watermark.
+```
+
+## G8 จอหลายเครื่องกับเครื่องหมายถูก
+
+ภาพอ้างอิง `image-pack/G8_devices_ref.jpg`
+
+```
+Use the attached reference image. Keep the same camera angle, framing, layout and object positions so it is instantly recognizable as the same picture. Keep the monitor, laptop, tablet and phone with check marks on their screens and the padlock on the right, on the same round platform. Redraw it as a clean hand-drawn doodle illustration: black ink outlines of even weight, plain white background, flat fills, light grey for shadows, one accent color yellow #FFD13F used sparingly, no gradients, no photo texture, no text, no letters, no logos, no watermark.
+```
