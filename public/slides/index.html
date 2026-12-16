@@ -119,6 +119,8 @@ body.print .slide:last-of-type{page-break-after:auto;break-after:auto}
 #viewport>.slide.active{z-index:1}
 .dive-ghost{position:absolute;left:0;top:0;transform-origin:0 0;visibility:visible!important}
 body.diving .next-control{opacity:0}
+/* zoom a rasterised layer instead of repainting the slide at 10x+ every frame */
+body.diving #viewport>.slide .cam{will-change:transform}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Sriracha&display=swap" rel="stylesheet">
@@ -212,12 +214,6 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
     "h": 749
    },
    "dive": {
-    "feint": {
-     "x": 1150,
-     "y": 330,
-     "w": 440,
-     "h": 248
-    },
     "quad": [
      [
       128,
@@ -235,9 +231,10 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
       127.5,
       503.2
      ]
-    ]
+    ],
+    "ms": 1600
    },
-   "notes": "[คน 1  ไม่มีคลิกในหน้า  กดถัดไปแล้วกล้องวิ่งเอง ประมาณ 3 วินาที]\n\nเปิดด้วยภาพหน้าสำนักงานภาคเหมือนตอนกลางภาค ให้อาจารย์จำได้ว่ากลุ่มนี้ ภาพถูกตัดจนเหลือแค่ขอบจอตู้ทางซ้าย\nกดถัดไป กล้องทำท่าจะไปทางขวาเหมือนครั้งก่อน แล้วหักกลับไปซ้าย ซูมเข้าจอตู้ที่โผล่มาแค่ขอบ แล้วเข้าหน้าปก\nระหว่างกล้องวิ่งไม่ต้องพูด"
+   "notes": "[คน 1  ไม่มีคลิกในหน้า  กดถัดไปแล้วกล้องซูมเอง ประมาณ 2 วินาที]\n\nเปิดด้วยภาพหน้าสำนักงานภาคเหมือนตอนกลางภาค ให้อาจารย์จำได้ว่ากลุ่มนี้ ภาพถูกตัดจนเหลือแค่ขอบจอตู้ทางซ้าย\nกดถัดไป กล้องเลื่อนไปซ้าย ซูมเข้าจอตู้ที่โผล่มาแค่ขอบ แล้วเข้าหน้าปก\nระหว่างกล้องวิ่งไม่ต้องพูด"
   },
   {
    "id": "cover",
@@ -329,14 +326,8 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
      "html": "\u003csvg viewBox=\"0 -6 250 296\" width=\"100%\" height=\"100%\" fill=\"none\" stroke=\"#222\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" xmlns=\"http://www.w3.org/2000/svg\">\u003cpath d=\"M30 8h190a16 16 0 0 1 16 16v28a16 16 0 0 1-16 16H136l-14 16-6-16H30a16 16 0 0 1-16-16V24A16 16 0 0 1 30 8z\" fill=\"#fff\"/>\u003ctext x=\"125\" y=\"48\" text-anchor=\"middle\" font-family=\"Sriracha, Mali, DeckThai, sans-serif\" font-size=\"27\" fill=\"#222\" stroke=\"none\">เจอกันอีกแล้ว!\u003c/text>\u003crect x=\"58\" y=\"86\" width=\"124\" height=\"86\" rx=\"10\" fill=\"#fff\"/>\u003crect x=\"72\" y=\"98\" width=\"96\" height=\"62\" rx=\"4\"/>\u003ccircle cx=\"104\" cy=\"116\" r=\"13\" fill=\"#fff\"/>\u003ccircle cx=\"136\" cy=\"116\" r=\"13\" fill=\"#fff\"/>\u003ccircle cx=\"104\" cy=\"118\" r=\"5\" fill=\"#222\"/>\u003ccircle cx=\"136\" cy=\"118\" r=\"5\" fill=\"#222\"/>\u003cpath d=\"M106 140c8 8 20 8 28 0\" stroke-width=\"5\"/>\u003cpath d=\"M40 180h160l14 22H26z\" fill=\"#fff\"/>\u003cpath d=\"M96 202l-8 64M144 202l8 64M76 266h16M148 266h16\"/>\u003cpath d=\"M44 132c-14 4-22 16-24 30\"/>\u003ccircle cx=\"20\" cy=\"166\" r=\"6\"/>\u003cpath d=\"M196 128c12-6 18-22 18-40\"/>\u003ccircle cx=\"214\" cy=\"82\" r=\"7\"/>\u003cpath d=\"M222 70l8-8M226 82h10M218 60l2-10\" stroke-width=\"4\"/>\u003cpath d=\"M30 216 C32.4 225.6 32.4 225.6 42 228 C32.4 230.4 32.4 230.4 30 240 C27.6 230.4 27.6 230.4 18 228 C27.6 225.6 27.6 225.6 30 216Z\" fill=\"#FFD13F\" stroke-width=\"4\"/>\u003cpath d=\"M226 213 C227.8 220.2 227.8 220.2 235 222 C227.8 223.8 227.8 223.8 226 231 C224.2 223.8 224.2 223.8 217 222 C224.2 220.2 224.2 220.2 226 213Z\" fill=\"#FFD13F\" stroke-width=\"4\"/>\u003c/svg>"
     }
    ],
-   "notes": "[คน 1  ประมาณ 20 วินาที  ไม่มีคลิก]\n\nสวัสดีครับ/ค่ะ กลุ่ม 5 ขอนำเสนอระบบจัดการและติดตามครุภัณฑ์ พร้อมการแจ้งเตือนผ่าน LINE\nวันนี้จะเล่าเหมือนมาเสนอระบบให้สาขาใช้จริง เริ่มจากปัญหาที่เกิดตอนตรวจนับ ต่อด้วยเดโม แล้วปิดด้วยเหตุผลว่าทำไมระบบนี้เชื่อถือได้\n\n[กดถัดไป] กล้องทำท่าจะเข้าจอใหญ่ด้านบน แล้วหักลงไปเข้าจอโน้ตบุ๊กแทน แล้วเข้าหน้าปัญหา",
+   "notes": "[คน 1  ประมาณ 20 วินาที  ไม่มีคลิก]\n\nสวัสดีครับ/ค่ะ กลุ่ม 5 ขอนำเสนอระบบจัดการและติดตามครุภัณฑ์ พร้อมการแจ้งเตือนผ่าน LINE\nวันนี้จะเล่าเหมือนมาเสนอระบบให้สาขาใช้จริง เริ่มจากปัญหาที่เกิดตอนตรวจนับ ต่อด้วยเดโม แล้วปิดด้วยเหตุผลว่าทำไมระบบนี้เชื่อถือได้\n\n[กดถัดไป] ในภาพมีสองจอ กล้องซูมเข้าจอล่าง (โน้ตบุ๊ก) แล้วเข้าหน้าปัญหา",
    "dive": {
-    "feint": {
-     "x": 1202.4,
-     "y": 247.4,
-     "w": 127.4,
-     "h": 78.9
-    },
     "quad": [
      [
       1117.2,
@@ -354,7 +345,8 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
       1104.2,
       409.4
      ]
-    ]
+    ],
+    "ms": 1600
    }
   },
   {
@@ -517,14 +509,8 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
      "size": 20
     }
    ],
-   "notes": "[คน 1  ประมาณ 1 นาที 20 วินาที  4 คลิก แล้วกดถัดไปเพื่อซูมออก]\n\nตอนต้นปี สาขาได้ไฟล์ Excel จากคณะ ใส่ห้องกับผู้รับผิดชอบไว้ครบ\n[คลิก 1] หน้าตาไฟล์ประมาณนี้\n[คลิก 2] ระหว่างปีของย้ายจริง โปรเจกเตอร์เครื่องนี้ถูกส่งต่อจากห้อง 304 ไปห้อง 217 แต่ไฟล์แก้ได้แค่รอบตรวจนับ บรรทัดนี้เลยผิดทั้งปี\n[คลิก 3] พอถึงรอบตรวจนับ กรรมการเดินไปตามห้องในไฟล์ ไม่เจอ ก็ต้องเดินหาทีละห้อง ไล่ถามคน\n[คลิก 4] จากการสัมภาษณ์พี่เป้สองรอบ ใช้ 2 ถึง 3 สัปดาห์ กับของมากกว่า 2,000 รายการ และถ้าหาไม่เจอก็ไม่มีประวัติให้ตามต่อ\nถ้าอาจารย์ถามเรื่องสาเหตุ เปิดสไลด์สำรองก้างปลา\n\n[กดถัดไป] กล้องทำท่าจะเข้าจอโปรเจกเตอร์ แล้วหักไปเข้ารูปเล็กบนผนังซ้าย\nส่งต่อ: แล้วใครบ้างที่เดือดร้อน",
+   "notes": "[คน 1  ประมาณ 1 นาที 20 วินาที  4 คลิก แล้วกดถัดไปเพื่อซูมออก]\n\nตอนต้นปี สาขาได้ไฟล์ Excel จากคณะ ใส่ห้องกับผู้รับผิดชอบไว้ครบ\n[คลิก 1] หน้าตาไฟล์ประมาณนี้\n[คลิก 2] ระหว่างปีของย้ายจริง โปรเจกเตอร์เครื่องนี้ถูกส่งต่อจากห้อง 304 ไปห้อง 217 แต่ไฟล์แก้ได้แค่รอบตรวจนับ บรรทัดนี้เลยผิดทั้งปี\n[คลิก 3] พอถึงรอบตรวจนับ กรรมการเดินไปตามห้องในไฟล์ ไม่เจอ ก็ต้องเดินหาทีละห้อง ไล่ถามคน\n[คลิก 4] จากการสัมภาษณ์พี่เป้สองรอบ ใช้ 2 ถึง 3 สัปดาห์ กับของมากกว่า 2,000 รายการ และถ้าหาไม่เจอก็ไม่มีประวัติให้ตามต่อ\nถ้าอาจารย์ถามเรื่องสาเหตุ เปิดสไลด์สำรองก้างปลา\n\n[กดถัดไป] กล้องซูมเข้ารูปเล็กบนผนังซ้าย แล้วเข้าหน้าถัดไป\nส่งต่อ: แล้วใครบ้างที่เดือดร้อน",
    "dive": {
-    "feint": {
-     "x": 1049.3,
-     "y": 204.3,
-     "w": 152.5,
-     "h": 94.2
-    },
     "quad": [
      [
       943.4,
@@ -542,7 +528,8 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
       943.4,
       257.6
      ]
-    ]
+    ],
+    "ms": 1600
    }
   },
   {
@@ -4641,7 +4628,8 @@ function quadMatrix(q){const src=[[0,0],[1600,0],[1600,900],[0,900]],A=[];
  for(let i=0;i<4;i++){const [x,y]=src[i],[u,v]=q[i];A.push([x,y,1,0,0,0,-u*x,-u*y,u]);A.push([0,0,0,x,y,1,-v*x,-v*y,v])}
  const m=solve8(A);return `matrix3d(${m[0]},${m[3]},0,${m[6]},${m[1]},${m[4]},0,${m[7]},0,0,1,0,${m[2]},${m[5]},0,1)`}
 function grow(r,f){return{x:r.x+r.w*(1-f)/2,y:r.y+r.h*(1-f)/2,w:r.w*f,h:r.h*f}}
-function runDive(i){const s=slides[i],dv=s.dive,f=frames[i];diving=true;document.body.classList.add('diving');
+function runDive(i){if(!document.body.classList.contains('diving')){diving=true;document.body.classList.add('diving');requestAnimationFrame(()=>requestAnimationFrame(()=>runDive(i)));return}
+ const s=slides[i],dv=s.dive,f=frames[i];
  const g=makeFrame(i+1,false);g.classList.add('dive-ghost');g.style.transform=quadMatrix(dv.quad);g.cam.style.transform=camT(camAt(slides[i+1],0));f.cam.appendChild(g);
  const xs=dv.quad.map(p=>p[0]),ys=dv.quad.map(p=>p[1]),bb={x:Math.min(...xs),y:Math.min(...ys)};bb.w=Math.max(...xs)-bb.x;bb.h=Math.max(...ys)-bb.y;
  const kf=[{transform:f.cam.style.transform||camT(null),offset:0}];
