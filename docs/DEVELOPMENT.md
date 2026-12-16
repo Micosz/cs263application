@@ -192,7 +192,7 @@ DATABASE_URL="postgres://...unpooled..." npm run db:migrate
 DATABASE_URL="postgres://...unpooled..." SEED_CONFIRM=yes npm run db:seed
 ```
 
-> ทุกครั้งที่มีไฟล์ใหม่ใน `drizzle/` ให้รัน `db:migrate` กับฐานข้อมูลจริงก่อน/พร้อม deploy
+> ตั้งแต่ 16 ธ.ค. 2026 `npm run build` บน Vercel **production** รัน migration ที่ยังไม่เคยรันให้เองก่อน build (`scripts/migrate-on-deploy.mjs` ใช้ `DATABASE_URL_UNPOOLED` ถ้ามี) ถ้า migration ล้มเหลว deploy จะล้มและเว็บยังเป็นเวอร์ชันเดิม ส่วน preview deploy ไม่แตะฐานข้อมูล ข้อ 3 ข้างบนจึงจำเป็นแค่ตอนตั้งฐานข้อมูลครั้งแรกหรืออยากรันเองก่อน deploy
 >
 > คำสั่งแบบ `DATABASE_URL="..." npm run ...` ใช้ได้ใน Git Bash / macOS / Linux — ถ้าใช้ PowerShell ให้พิมพ์ `$env:DATABASE_URL="postgres://..."` แล้วกด Enter ก่อน จากนั้นรัน `npm run db:migrate` (และ `$env:SEED_CONFIRM="yes"` สำหรับ seed)
 
