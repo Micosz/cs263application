@@ -5,7 +5,7 @@
 | รหัส | ภาพ | จอที่ต้องมี | ในจอจะเป็นอะไร | สถานะ |
 |---|---|---|---|---|
 | G1 | หน้าสำนักงานภาค (ฉากเปิด) | ทีวีแนวนอนบนขาตู้ทางซ้าย | หน้าปก | เจนแล้ว ใส่ในสไลด์แล้ว |
-| G2 | โต๊ะคอมสองจอ (หน้าปก) | จอใหญ่ขวาบน และโน้ตบุ๊กซ้ายล่าง | โน้ตบุ๊ก = หน้า 1 (จอที่ซูมเข้าจริง)  จอใหญ่ = หน้า 2 (ตัวหลอก) | ไม่ต้องเจน ใช้ภาพเดิม ตัดแขนเก้าอี้ (`sd-arm`) วางทับหน้าสไลด์ในจอใหญ่แทน เพราะ AI ย้ายเก้าอี้ไม่พ้นจอ 2 รอบ |
+| G2 | โต๊ะคอมสองจอ (หน้าปก) | จอใหญ่ขวาบน และโน้ตบุ๊กซ้ายล่าง | โน้ตบุ๊ก = หน้า 1 (จอที่ซูมเข้าจริง)  จอใหญ่ = หน้า 2 (ตัวหลอก) | รอเจนรอบ 3 จากภาพจำลองที่ลบแขนเก้าอี้แล้ว ตอนนี้สไลด์วางแขนเก้าอี้ทับไว้ก่อน |
 | G3 | ห้องแล็บ (หน้า 1) | ทีวีบนผนังซ้าย แทนรูปกรอบเดิม | จอดำ (ถ้าเปิดสไลด์ไว้จะเห็นชัดเกิน) หน้า 2 โผล่ตอนซูม จอโปรเจกเตอร์ใหญ่คือตัวหลอก | เจนแล้ว ใส่ในสไลด์แล้ว (`G3_generated.webp`) |
 
 กติกาเดียวกันทุกภาพ
@@ -21,18 +21,28 @@
 
 ## G2 โต๊ะคอมสองจอ (หน้าปก)
 
-ปัญหาของภาพเดิม: พนักเก้าอี้บังมุมขวาล่างของจอใหญ่ วางหน้า 2 ลงไปแล้วจะโดนบัง
+ระหว่างรอภาพ สไลด์ใช้ภาพเดิม แล้ววางแขนเก้าอี้ (`sd-arm`) ทับหน้าสไลด์ในจอใหญ่ไว้ก่อน
 
-ไฟล์
+### ความต้องการของภาพ (ต้องครบทุกข้อ)
+
+1. ภาพเดิมทุกอย่าง ลายเส้น สี มุมกล้อง ตำแหน่งและขนาดของทุกชิ้นเหมือนเดิม ให้อาจารย์จำได้
+2. จอใหญ่ขวาบน: เห็นจอทั้งจอ ไม่มีอะไรบังเลยแม้แต่นิดเดียว จอสีดำเงา หันตรงเข้ากล้อง
+3. โน้ตบุ๊กซ้ายล่าง: จอสีดำเงา หันเข้ากล้อง ไม่มีอะไรบัง
+4. เก้าอี้ยังอยู่ที่เดิม แต่ **ไม่มีแขนเก้าอี้ฝั่งซ้าย** (ฝั่งที่ติดจอ) ส่วนไหนของเก้าอี้ก็ห้ามทับจอ
+5. ไม่มีตัวหนังสือ โลโก้ หรือลายน้ำ
+
+ทำไมรอบก่อนไม่ได้: สั่งให้ "ย้ายเก้าอี้" AI ย้ายน้อยไปทั้ง 2 รอบ รอบนี้เลยทำภาพจำลองที่ลบแขนเก้าอี้ให้แล้ว ให้ AI แค่เก็บรอยให้เนียน ซึ่ง AI ทำได้ดีกว่าการย้ายของ
+
+### ไฟล์
+
+- `G2_cover_mockup_no_arm.png` ภาพเดิมที่ลบแขนเก้าอี้ฝั่งซ้ายแล้ว จอทั้งสองทาดำ มีรอยปะสีเรียบตรงที่ลบ **แนบไฟล์นี้ตอนเจน**
 - `G2_cover_ref.jpg` ภาพเดิม
-- `G2_cover_mockup.png` ภาพเดิมที่ทาจอทั้งสองเป็นสีดำ จอใหญ่ทาเต็มทับเก้าอี้ให้เห็นขนาดจอที่ต้องการ **แนบไฟล์นี้ตอนเจน**
-- `G2_cover_mockup_with_slides.png` แบบที่มีหน้า 1 ในโน้ตบุ๊ก และหน้า 2 ในจอใหญ่
-- `slide_1.png`, `slide_2.png` หน้าสไลด์ที่จะอยู่ในจอ
+- `G2_cover_mockup_with_slides.png` ตอนนำเสนอจะออกมาแบบนี้
 
-Prompt (แนบ `G2_cover_mockup.png` แล้วสั่งแบบแก้ภาพ)
+### Prompt (แนบ `G2_cover_mockup_no_arm.png` แล้วสั่งแบบแก้ภาพ)
 
 ```
-Edit the attached image. Keep the same 3D illustration style, soft cream background, camera angle, layout and every object in the same place and size: the large desktop monitor at the upper right, the open laptop at the lower left, the green office chair, the small projector, the phone with the green bell, the tag, the plants and the pencil cup. Two changes only: 1) move the green office chair slightly to the right so its armrest no longer covers any part of the large monitor, the whole monitor screen must be visible; 2) both the monitor and the laptop show a plain glossy black screen facing the viewer, exactly where the black rectangles are. Clean edges, no text, no logos, no watermark.
+Edit the attached image. It is a 3D illustration where I have already removed the chair's left armrest and painted both screens black. Your job is only to clean it up so it looks natural. Keep the exact same style, cream background, camera angle, framing, and every object in exactly the same place and size: the large monitor at the upper right, the open laptop at the lower left, the green office chair, the projector, the phone with the green bell, the tag, the plants and the pencil cup. Rules: 1) The chair has no armrest on its left side, the side next to the monitor; do not add one back. 2) Nothing may overlap the large monitor: its whole frame and screen must be visible. 3) Both screens stay plain glossy black, facing the viewer. 4) Repair only the flat painted patches where the armrest was, so the monitor frame, the background and the chair seat look continuous. 5) No text, no logos, no watermark.
 ```
 
 ## G3 ห้องแล็บ (หน้า 1)
