@@ -86,7 +86,6 @@ button:disabled{opacity:.35;cursor:default}
 #home{position:fixed;inset:0;z-index:18;background:var(--stage);overflow:auto;padding:26px 34px 90px}
 #home[hidden]{display:none}
 #home h1{margin:0 0 4px;font-size:26px}
-#home .sub{margin:0 0 14px;color:#333;font-size:15px}
 .home-sec{margin:14px 0 6px;font-size:17px;font-weight:700;background:var(--band);border:1.5px solid var(--line);padding:5px 12px;display:inline-block}
 .home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .thumb{position:relative;padding:0;border:1.5px solid var(--line);background:#fff;aspect-ratio:16/9;overflow:hidden;text-align:left}
@@ -160,36 +159,31 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
 <main id="viewport" aria-label="สไลด์นำเสนอปลายภาค"></main>
 <nav class="next-control" aria-label="ควบคุมการนำเสนอ"><button id="prev-btn" aria-label="ย้อนกลับ">← กลับ</button><button id="home-btn">⌂ Home</button><button id="list-btn">☰ รายการหน้า</button><button id="notes-btn">บทพูด</button><span class="spacer"></span><span class="status" id="pos"></span><button id="next-btn" class="primary">ถัดไป →</button></nav>
 <div id="progress"></div><div id="toast" role="status"></div>
-<section id="home" hidden aria-label="แผนที่สไลด์"><h1>แผนที่สไลด์</h1><p class="sub">กดภาพย่อเพื่อไปหน้านั้น  Esc หรือ H เพื่อปิด  สไลด์สำรองอยู่ท้ายสุด ใช้ตอนอาจารย์ถาม</p><div id="home-body"></div></section>
-<div id="menu" class="overlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="menu-title"><header><h2 id="menu-title">รายการหน้า</h2><button class="close" data-close aria-label="ปิด">×</button></header><div class="toc" id="toc"></div><p class="help">→ Space PageDown คลิกถัดไป   ← PageUp ย้อน   H แผนที่สไลด์   L รายการหน้า   N บทพูด   F เต็มจอ   R เปิดปิดแอนิเมชันในหน้า   Home หน้าแรก   End หน้าขอบคุณ   Esc ปิดหน้าต่างหรือออกจากซูม</p></section></div>
+<section id="home" hidden aria-label="แผนที่สไลด์"><h1>แผนที่สไลด์</h1><div id="home-body"></div></section>
+<div id="menu" class="overlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="menu-title"><header><h2 id="menu-title">รายการหน้า</h2><button class="close" data-close aria-label="ปิด">×</button></header><div class="toc" id="toc"></div></section></div>
 <div id="notes" class="overlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="notes-title"><header><h2 id="notes-title">บทพูด</h2><button class="close" data-close aria-label="ปิด">×</button></header><p class="notes-meta" id="notes-meta"></p><div class="notes-copy" id="notes-copy"></div><div class="toolbar"><span class="timer" id="timer">00:00</span><button id="timer-btn">เริ่มจับเวลา</button><button id="timer-reset">เริ่มเวลาใหม่</button><button id="motion-btn">แอนิเมชันในหน้า เปิด</button></div><p class="help">เวลารวม 20 นาที ตัวจับเวลาเปลี่ยนสีที่ 18 นาที และเป็นสีแดงเมื่อครบ 20 นาที</p></section></div>
 <script id="deck-data" type="application/json">
 {
  "sections": [
   {
    "id": "p1",
-   "title": "ช่วงเล่าปัญหา",
-   "detail": "ฉากเปิด และสไลด์ 0 ถึง 4 ประมาณ 5 นาที"
+   "title": "ช่วงเล่าปัญหา"
   },
   {
    "id": "p2",
-   "title": "ช่วงเดโม",
-   "detail": "สไลด์ 5 ถึง 7 ประมาณ 7 นาที"
+   "title": "ช่วงเดโม"
   },
   {
    "id": "p3",
-   "title": "ช่วงความน่าเชื่อถือ",
-   "detail": "สไลด์ 8 ถึง 11 ประมาณ 5 นาที"
+   "title": "ช่วงความน่าเชื่อถือ"
   },
   {
    "id": "p4",
-   "title": "ปิด",
-   "detail": "สไลด์ 12 เปิดค้างไว้ตอนอาจารย์ถาม"
+   "title": "ปิด"
   },
   {
    "id": "bk",
-   "title": "สไลด์สำรอง",
-   "detail": "ไม่มีคลิก เปิดเมื่ออาจารย์ถาม"
+   "title": "สไลด์สำรอง"
   }
  ],
  "thanks": 13,
@@ -4744,7 +4738,7 @@ function markToc(){toc.querySelectorAll('button').forEach(b=>b.setAttribute('ari
 /* ---------- Home map (overview of all slides by section) ---------- */
 let homeBuilt=false;
 function buildHome(){const wrap=document.getElementById('home-body');
- sections.forEach(sec=>{const t=document.createElement('div');t.className='home-sec';t.textContent=sec.title+(sec.detail?'  '+sec.detail:'');wrap.appendChild(t);
+ sections.forEach(sec=>{const t=document.createElement('div');t.className='home-sec';t.textContent=sec.title;wrap.appendChild(t);
   const g=document.createElement('div');g.className='home-grid';wrap.appendChild(g);
   slides.forEach((s,i)=>{if(s.section!==sec.id)return;const b=document.createElement('button');b.type='button';b.className='thumb';b.dataset.index=i;b.setAttribute('aria-label','เปิด '+s.title);
    const f=makeFrame(i,false);f.querySelectorAll('[data-hl]').forEach(e=>e.removeAttribute('data-hl'));b.appendChild(f);
