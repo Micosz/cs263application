@@ -17,7 +17,7 @@ import { logAdminAction } from "./audit";
 import { assertAdmin } from "./permissions";
 
 /**
- * ข้อมูลเดโมสำหรับนำเสนอ: อาคาร 3 ชั้น (ห้องไม่เท่ากัน) ผู้ใช้ user1-user8 แต่ละคนดูแลห้องพักของตัวเอง
+ * ข้อมูลเดโมสำหรับนำเสนอ: ชั้น 1 ห้องส่วนกลาง ชั้น 2 ห้องพักอาจารย์ ผู้ใช้ user1-user8 แต่ละคนดูแลห้องของตัวเอง
  * ถือครุภัณฑ์คนละ 6-10 ชิ้น บางคนดูแลห้องประชุม/ห้องปฏิบัติการด้วย user1 เป็นผู้ดูแลระบบ
  * ชื่อบุคคลเป็นชื่อสมมติ (ผู้ใช้ที่เข้าใช้ผ่าน LINE จะเปลี่ยนชื่อที่แสดงเป็นชื่อ LINE เอง)
  */
@@ -37,18 +37,18 @@ const TYPES = [
 ] as const;
 type TypeKey = (typeof TYPES)[number]["key"];
 
-/** ชั้น 1 มี 2 ห้อง ชั้น 2 และ 3 มีชั้นละ 4 ห้อง */
+/** ชั้น 1 เป็นห้องส่วนกลาง ห้องพักอาจารย์อยู่ชั้น 2 ทั้งหมด */
 const ROOMS = [
   { code: "101", name: "ห้องธุรการ" },
-  { code: "102", name: "ห้องพักอาจารย์" },
+  { code: "102", name: "ห้องประชุม" },
+  { code: "103", name: "ห้องปฏิบัติการคอมพิวเตอร์" },
   { code: "201", name: "ห้องพักอาจารย์" },
   { code: "202", name: "ห้องพักอาจารย์" },
   { code: "203", name: "ห้องพักอาจารย์" },
-  { code: "204", name: "ห้องประชุม" },
-  { code: "301", name: "ห้องพักอาจารย์" },
-  { code: "302", name: "ห้องพักอาจารย์" },
-  { code: "303", name: "ห้องพักอาจารย์" },
-  { code: "304", name: "ห้องปฏิบัติการคอมพิวเตอร์" },
+  { code: "204", name: "ห้องพักอาจารย์" },
+  { code: "205", name: "ห้องพักอาจารย์" },
+  { code: "206", name: "ห้องพักอาจารย์" },
+  { code: "207", name: "ห้องพักอาจารย์" },
 ] as const;
 type RoomCode = (typeof ROOMS)[number]["code"];
 
@@ -56,23 +56,23 @@ type Holding = { room: RoomCode; items: Partial<Record<TypeKey, number>> };
 /** ผู้ใช้แต่ละคน: ตำแหน่ง และของที่ถือในแต่ละห้อง */
 const PEOPLE: { position: string; holdings: Holding[] }[] = [
   { position: "หัวหน้างานธุรการ", holdings: [{ room: "101", items: { desk: 2, chair: 3, desktop: 1, monitor: 1, printer: 1, cabinet: 1 } }] },
-  { position: "อาจารย์", holdings: [{ room: "102", items: { desk: 2, chair: 2, desktop: 1, monitor: 2, ups: 1 } }] },
-  { position: "อาจารย์", holdings: [{ room: "201", items: { desk: 2, chair: 2, laptop: 1, monitor: 1, printer: 1, cabinet: 1 } }] },
+  { position: "อาจารย์", holdings: [{ room: "201", items: { desk: 2, chair: 2, desktop: 1, monitor: 2, ups: 1 } }] },
+  { position: "อาจารย์", holdings: [{ room: "202", items: { desk: 2, chair: 2, laptop: 1, monitor: 1, printer: 1, cabinet: 1 } }] },
   {
     position: "อาจารย์",
     holdings: [
-      { room: "202", items: { desk: 2, chair: 2, desktop: 1, monitor: 1 } },
-      { room: "204", items: { projector: 1, desk: 1, chair: 1 } },
+      { room: "203", items: { desk: 2, chair: 2, desktop: 1, monitor: 1 } },
+      { room: "102", items: { projector: 1, desk: 1, chair: 1 } },
     ],
   },
-  { position: "อาจารย์", holdings: [{ room: "203", items: { desk: 2, chair: 2, desktop: 2, monitor: 2, printer: 1, ups: 1 } }] },
-  { position: "อาจารย์", holdings: [{ room: "301", items: { desk: 1, chair: 2, laptop: 1, monitor: 1, cabinet: 1, printer: 1 } }] },
-  { position: "อาจารย์", holdings: [{ room: "302", items: { desk: 2, chair: 2, desktop: 1, monitor: 1, laptop: 1, ups: 1, cabinet: 1 } }] },
+  { position: "อาจารย์", holdings: [{ room: "204", items: { desk: 2, chair: 2, desktop: 2, monitor: 2, printer: 1, ups: 1 } }] },
+  { position: "อาจารย์", holdings: [{ room: "205", items: { desk: 1, chair: 2, laptop: 1, monitor: 1, cabinet: 1, printer: 1 } }] },
+  { position: "อาจารย์", holdings: [{ room: "206", items: { desk: 2, chair: 2, desktop: 1, monitor: 1, laptop: 1, ups: 1, cabinet: 1 } }] },
   {
     position: "นักวิชาการคอมพิวเตอร์",
     holdings: [
-      { room: "303", items: { desk: 2, chair: 2, desktop: 1, monitor: 1 } },
-      { room: "304", items: { desktop: 2, projector: 1, ups: 1 } },
+      { room: "207", items: { desk: 2, chair: 2, desktop: 1, monitor: 1 } },
+      { room: "103", items: { desktop: 2, projector: 1, ups: 1 } },
     ],
   },
 ];
