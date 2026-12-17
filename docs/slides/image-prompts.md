@@ -1,28 +1,51 @@
 # ภาพที่ต้องเจนสำหรับสไลด์ปลายภาค
 
-สไลด์ใช้ภาพเดิมจากกลางภาคแบบไม่แก้ ให้อาจารย์จำได้ ภาพหน้าปก (โต๊ะคอมสองจอ) กับภาพห้องแล็บเป็นไฟล์เดิมทุกไบต์ ไม่ต้องเจน
+สไลด์ใช้ภาพเดิมจากกลางภาคให้อาจารย์จำได้ เจนเฉพาะจุดที่ต้องมีจอให้สไลด์อยู่ข้างใน จอทุกจอต้อง "เปิดอยู่แล้ว" ตั้งแต่เห็นภาพครั้งแรก ไม่ใช่ภาพโผล่ขึ้นมาตอนกดถัดไป
 
-**G1 เจนแล้วและใส่ในสไลด์แล้ว** (`image-pack/G1_generated.webp`) สไลด์ใช้แค่ส่วนจอทีวีจากภาพนี้ วางบนภาพถ่ายเดิม ส่วนอื่นเป็นภาพเดิมทุกพิกเซล จอที่ใช้ซูมอยู่ที่ `dive.quad` ของสไลด์ `intro`
+| รหัส | ภาพ | จอที่ต้องมี | ในจอจะเป็นอะไร | สถานะ |
+|---|---|---|---|---|
+| G1 | หน้าสำนักงานภาค (ฉากเปิด) | ทีวีแนวนอนบนขาตู้ทางซ้าย | หน้าปก | เจนแล้ว ใส่ในสไลด์แล้ว |
+| G2 | โต๊ะคอมสองจอ (หน้าปก) | จอใหญ่ขวาบน และโน้ตบุ๊กซ้ายล่าง | โน้ตบุ๊ก = หน้า 1 (จอที่ซูมเข้าจริง)  จอใหญ่ = หน้า 2 (ตัวหลอก) | รอเจน |
+| G3 | ห้องแล็บ (หน้า 1) | จอเล็กแนวนอนบนผนังซ้าย แทนรูปกรอบเดิม | หน้า 2 (จอที่ซูมเข้าจริง) จอโปรเจกเตอร์ใหญ่คือตัวหลอก | รอเจน |
 
-เหตุผลที่เจน G1 ภาพหน้าสำนักงานภาค เพราะจอตู้ kiosk ในภาพเดิมเป็นจอเกือบสี่เหลี่ยมจัตุรัส ใส่สไลด์ 16:9 แล้วเล็กและมีแถบดำ ภาพใหม่ต้องเป็นภาพถ่ายเดิมทุกอย่าง เปลี่ยนแค่จอตู้ให้เป็นจอแนวนอน 16:9
+กติกาเดียวกันทุกภาพ
+- จอในภาพที่เจนต้องเป็นจอดำ ไม่ต้องให้ AI วาดสไลด์ลงไป สไลด์จริงจะถูกวางลงในจอเอง และ AI มักทำตัวหนังสือในจอเละ
+- ภาพ `*_mockup_with_*.png` มีไว้ดูว่าตอนนำเสนอจะออกมาแบบไหน แนบเป็นภาพที่สองตอนเจนได้
+- เจนแล้วส่งไฟล์มา จะตัดเฉพาะส่วนที่เปลี่ยนไปวางบนภาพเดิม แล้ววัดมุมจอใหม่ใส่ใน `dive.quad` ของสไลด์นั้น
 
-ภาพคอมกับ Excel ในแผงโต๊ะฝั่งขวาต้องอยู่ที่เดิม เป็นจุดที่ตอนกลางภาคซูมเข้า รอบนี้ใช้หลอกให้อาจารย์คิดว่าจะซูมไปตรงนั้น แต่กล้องไปจอตู้ทางซ้ายแทน ภาพนี้สไลด์วางทับให้เองอยู่แล้ว ถ้าภาพที่เจนทำส่วนนี้เพี้ยนก็ไม่เป็นไร
+## G1 หน้าสำนักงานภาค (เสร็จแล้ว)
 
-## ไฟล์ในโฟลเดอร์ `image-pack/`
+ใช้ภาพ `G1_generated.webp` แค่ส่วนจอทีวี วางบนภาพถ่ายเดิม ส่วนอื่นเป็นภาพเดิมทุกพิกเซล ภาพคอมกับ Excel ในแผงโต๊ะขวาวางทับไว้เป็นตัวหลอกตามแบบกลางภาค
 
-| ไฟล์ | คืออะไร | ใช้ยังไง |
-|---|---|---|
-| `G1_tv_mockup.png` | ภาพเดิมที่วางจอทีวีแนวนอน (จอดำ) ไว้ตำแหน่งและขนาดที่ต้องการแบบหยาบ | แนบเป็นภาพหลักตอนเจน |
-| `G1_tv_mockup_with_slide.png` | แบบเดียวกัน แต่มีหน้าปกสไลด์อยู่ในจอ | ดูว่าตอนเปิดจะเป็นยังไง แนบเป็นภาพที่สองได้ |
-| `slide_cover.png` | หน้าปกสไลด์ 1600x900 | สิ่งที่จะโผล่ในจอตอนซูม |
-| `G1_office_ref.jpg` | ภาพถ่ายเดิมจากกลางภาค พร้อมภาพคอมกับ Excel ในแผงโต๊ะฝั่งขวาแบบที่เห็นตอนกลางภาค | ภาพเทียบว่าส่วนอื่นต้องเหมือนเดิม |
+ไฟล์: `G1_office_ref.jpg`, `G1_tv_mockup.png`, `G1_tv_mockup_with_slide.png`, `slide_cover.png`
 
-จอในภาพที่เจนควรเป็นจอดำ ไม่ต้องให้ AI วาดสไลด์ลงไป เพราะตอนนำเสนอสไลด์จริงจะถูกวางลงในจอเอง และ AI มักทำตัวหนังสือในจอเละ
+## G2 โต๊ะคอมสองจอ (หน้าปก)
 
-## Prompt (แนบ `G1_tv_mockup.png` แล้วสั่งแบบแก้ภาพ)
+ปัญหาของภาพเดิม: พนักเก้าอี้บังมุมขวาล่างของจอใหญ่ วางหน้า 2 ลงไปแล้วจะโดนบัง
+
+ไฟล์
+- `G2_cover_ref.jpg` ภาพเดิม
+- `G2_cover_mockup.png` ภาพเดิมที่ทาจอทั้งสองเป็นสีดำ จอใหญ่ทาเต็มทับเก้าอี้ให้เห็นขนาดจอที่ต้องการ **แนบไฟล์นี้ตอนเจน**
+- `G2_cover_mockup_with_slides.png` แบบที่มีหน้า 1 ในโน้ตบุ๊ก และหน้า 2 ในจอใหญ่
+- `slide_1.png`, `slide_2.png` หน้าสไลด์ที่จะอยู่ในจอ
+
+Prompt (แนบ `G2_cover_mockup.png` แล้วสั่งแบบแก้ภาพ)
 
 ```
-Edit the attached photo. It is a real photo with a rough paste-in of a TV on the white kiosk stand at the far left. Make that TV look real: a landscape 16:9 digital signage display mounted on the kiosk stand, thin white bezel, glossy black screen facing the camera straight on, real shadows and reflections that match the photo's lighting. Keep its size and position. Do not change anything else: same real photo, same camera angle, framing, lighting and colors, the red sign with its Thai text, the glass wall, the reception counter, the small picture of a computer showing a spreadsheet inside the blue partition on the right-hand desk (keep it exactly as it is), the chairs and the trees outside. Photorealistic, same photo quality as the original, do not redraw or stylize, no added text, no logos, no watermark.
+Edit the attached image. Keep the same 3D illustration style, soft cream background, camera angle, layout and every object in the same place and size: the large desktop monitor at the upper right, the open laptop at the lower left, the green office chair, the small projector, the phone with the green bell, the tag, the plants and the pencil cup. Two changes only: 1) move the green office chair slightly to the right so its armrest no longer covers any part of the large monitor, the whole monitor screen must be visible; 2) both the monitor and the laptop show a plain glossy black screen facing the viewer, exactly where the black rectangles are. Clean edges, no text, no logos, no watermark.
 ```
 
-ถ้าภาพที่ได้มีจุดอื่นเพี้ยน เช่นตัวหนังสือไทยบนป้ายแดงเละ ให้ส่งมาได้เลย จะตัดเอาแค่ส่วนจอตู้ไปวางบนภาพถ่ายเดิม ภาพที่เหลือจะเป็นภาพเดิมทุกพิกเซล แล้ววัดมุมจอใหม่ใส่ใน `dive.quad` ของสไลด์ `intro`
+## G3 ห้องแล็บ (หน้า 1)
+
+ปัญหาของภาพเดิม: จุดที่ซูมเข้าคือรูปกรอบแนวตั้งเล็กบนผนังซ้าย ใส่สไลด์ 16:9 แล้วเล็กมาก ภาพใหม่เปลี่ยนรูปนั้นเป็นจอแนวนอนเล็กบนผนัง ตอนนำเสนอทุกคนจะมองจอโปรเจกเตอร์ที่มีตัวเลขขึ้น แต่กล้องไปซูมจอเล็กบนผนังแทน
+
+ไฟล์
+- `G3_lab_ref.jpg` ภาพเดิม
+- `G3_lab_mockup.png` ภาพเดิมที่วางจอดำแนวนอนบนผนังซ้ายแทนรูปกรอบ **แนบไฟล์นี้ตอนเจน**
+- `G3_lab_mockup_with_slide.png` แบบที่มีหน้า 2 อยู่ในจอบนผนัง
+
+Prompt (แนบ `G3_lab_mockup.png` แล้วสั่งแบบแก้ภาพ)
+
+```
+Edit the attached photo. It is a real photo of a computer lab with a rough paste-in of a small black wall display on the left wall, between the plant and the projector screen. Make that display look real: a small landscape 16:9 wall-mounted monitor with a thin dark bezel and a glossy black screen facing the camera, real shadow on the wall, lighting that matches the room. Keep its size and position. Do not change anything else: same real photo, camera angle, framing, lighting and colors, the projector screen, speakers, plant, windows, desks, monitors and chairs. Photorealistic, same photo quality as the original, do not redraw or stylize, no text, no logos, no watermark.
+```
