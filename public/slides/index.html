@@ -98,7 +98,8 @@ button:disabled{opacity:.35;cursor:default}
 /* print: one page per slide, every build step revealed */
 body.print{overflow:visible;height:auto;background:#fff}
 body.print #viewport{position:static;overflow:visible}
-body.print .slide{position:relative;visibility:visible;transform:none!important;page-break-after:always;break-after:page}
+body.print #viewport>.slide{position:relative;visibility:visible;transform:none!important;page-break-after:always;break-after:page}
+body.print #viewport>.slide[data-index="0"]{display:none}
 body.print [data-step]{visibility:visible}
 body.print .dim{opacity:1}
 body.print .next-control,body.print #progress,body.print #toast{display:none}
