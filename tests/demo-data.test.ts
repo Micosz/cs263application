@@ -15,7 +15,7 @@ afterAll(closeDb);
 const count = async (q: Promise<unknown[]>) => (await q).length;
 
 describe("ข้อมูลเดโม", () => {
-  it("--all: เหลือ user1-user8 ยังไม่ผูก LINE, user1 เป็นแอดมินพร้อมรหัส, 3 ชั้น 10 ห้อง, คนละ 6-10 ชิ้น", async () => {
+  it("--all: เหลือ user1-user8 ยังไม่ผูก LINE, user1 เป็นแอดมินพร้อมรหัส, ชั้น 1: 3 ห้อง ชั้น 2: 7 ห้อง, คนละ 6-10 ชิ้น", async () => {
     const r = await resetDemoData({ keepUsers: false });
     expect(r.adminCode).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/);
     const all = await getDb().select().from(users).orderBy(users.username);
@@ -24,7 +24,7 @@ describe("ข้อมูลเดโม", () => {
     expect(all.filter((u) => u.role === "admin").map((u) => u.username)).toEqual(["user1"]);
     const roomList = await getDb().select().from(rooms);
     expect(roomList).toHaveLength(10);
-    expect(new Set(roomList.map((x) => x.code[0]))).toEqual(new Set(["1", "2", "3"]));
+    expect(roomList.filter((x) => x.code.startsWith("2"))).toHaveLength(7);
     for (const u of all) {
       const n = await count(getDb().select().from(assets).where(eq(assets.custodianId, u.id)));
       expect(n).toBeGreaterThanOrEqual(6);
