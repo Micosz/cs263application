@@ -48,6 +48,7 @@ npm run dev
 | `npm run db:seed` | **ล้าง**แล้วใส่ข้อมูลตัวอย่างใหม่ (ปฏิเสธถ้า `DATABASE_URL` ไม่ใช่ localhost เว้นแต่ใส่ `SEED_CONFIRM=yes`) |
 | `npm run db:generate` | สร้างไฟล์ migration ใหม่หลังแก้ `src/db/schema.ts` |
 | `npm run make-admin -- <username>` | ตั้งผู้ดูแลระบบคนแรก (bootstrap): ตั้งผู้ใช้ที่มีอยู่เป็น admin หรือสร้างใหม่ด้วย `--name "ชื่อ-นามสกุล"` (ดูตัวเลือกในหัวไฟล์ `scripts/make-admin.ts`) |
+| `npm run demo-reset` / `-- --all` | รีเซ็ตเป็นข้อมูลเดโม (อาคาร 3 ชั้น 10 ห้อง, user1-user8 ถือคนละ 6-10 ชิ้น, user1 = ผู้ดูแลระบบ) `--all` ล้างผู้ใช้ด้วยและออกรหัส LINE ให้ user1 ฐานข้อมูลจริงต้องใส่ `SEED_CONFIRM=yes` ในเว็บใช้ปุ่ม ผู้ดูแลระบบ > รีเซ็ตข้อมูลเดโม (ผู้ใช้ยังผูก LINE เดิม) ปิดด้วย `DEMO_RESET=off` (`src/services/demo-data.ts`) |
 | `npm run link-code -- <username>` | ออกรหัสเชื่อมบัญชี LINE แบบใช้ครั้งเดียว (อายุ 7 วัน) ทางเลือกแทนปุ่มในหน้า `/admin/users` |
 | `npm run line:rich-menu -- --dry-run` | ตรวจ Rich menu ของ LINE OA โดยไม่ติดต่อ LINE (ไม่ใส่ `--dry-run` = สร้างจริง ดู [LINE_SETUP.md](LINE_SETUP.md)) |
 | `npm run line:rich-menu:image` | วาดรูป Rich menu ใหม่ (ต้องมี Playwright) |

@@ -63,6 +63,12 @@ export default async function AdminHomePage() {
       title: "ประเภทครุภัณฑ์",
       sub: `${types.length} ประเภท`,
     },
+    {
+      href: "/admin/demo",
+      icon: "refresh",
+      title: "รีเซ็ตข้อมูลเดโม",
+      sub: "ล้างการทดลองทั้งหมด กลับเป็นข้อมูลตั้งต้น (ผู้ใช้ยังผูก LINE เดิม)",
+    },
   ];
 
   return (

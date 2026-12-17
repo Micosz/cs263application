@@ -37,6 +37,7 @@ export const ADMIN_ACTION_LABELS = {
   "asset.cancel_transfer": "ยกเลิกคำขอส่งต่อของครุภัณฑ์",
   "asset.dispose": "จำหน่ายครุภัณฑ์ออก",
   "asset.import": "นำเข้าครุภัณฑ์จากไฟล์ CSV",
+  "demo.reset": "รีเซ็ตข้อมูลเดโม",
 } as const satisfies Record<string, string>;
 
 export type AdminAction = keyof typeof ADMIN_ACTION_LABELS;

@@ -17,6 +17,7 @@
     "link-code": "tsx scripts/link-code.ts",
     "make-admin": "tsx scripts/make-admin.ts",
     "demo-slots": "tsx scripts/demo-slots.ts",
+    "demo-reset": "tsx scripts/demo-reset.ts",
     "icons:png": "node scripts/icons-png.mjs",
     "line:rich-menu": "tsx scripts/rich-menu.ts",
     "line:rich-menu:image": "tsx scripts/rich-menu/render-image.ts"
