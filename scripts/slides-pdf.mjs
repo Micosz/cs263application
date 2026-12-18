@@ -24,7 +24,8 @@ const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
 await page.goto(pathToFileURL(deck).href + "?print");
 await page.evaluate(() => window.deckReady);
 await page.emulateMedia({ media: "print" });
-await page.pdf({ path: out, width: "1600px", height: "900px", printBackground: true, margin: { top: "0", right: "0", bottom: "0", left: "0" } });
-const count = await page.evaluate(() => document.querySelectorAll("#viewport .slide").length);
+// นับเฉพาะสไลด์ที่พิมพ์จริง (ฉากเปิดถูกซ่อนในโหมดพิมพ์) แล้วตัดหน้าว่างท้ายไฟล์ทิ้งด้วย pageRanges
+const count = await page.evaluate(() => [...document.querySelectorAll("#viewport > .slide")].filter((s) => getComputedStyle(s).display !== "none").length);
+await page.pdf({ path: out, width: "1600px", height: "900px", printBackground: true, pageRanges: `1-${count}`, margin: { top: "0", right: "0", bottom: "0", left: "0" } });
 await browser.close();
 console.log(`${path.relative(root, out)}  ${count} หน้า  ${(statSync(out).size / 1048576).toFixed(2)} MB`);
