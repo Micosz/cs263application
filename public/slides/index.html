@@ -186,7 +186,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
    "title": "สไลด์สำรอง"
   }
  ],
- "thanks": 13,
+ "thanks": 15,
  "slides": [
   {
    "id": "intro",
@@ -1537,8 +1537,187 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
    "notes": "[กดถัดไปเพื่อซูมรูปและเพิ่มทีละชั้น]\n[คน 5  ประมาณ 1 นาที 10 วินาที  4 คลิก ทั้งหมดอยู่ในโหมดซูมแผนภาพ]\n\n[คลิก 1 เปิดซูม] ฝั่งผู้ใช้มีแค่สองทาง คือเว็บเบราว์เซอร์บนมือถือ กับแอป LINE ที่ทุกคนมีอยู่แล้ว\n[คลิก 2] ตัวระบบแบ่งตามหน้าที่ ส่วนติดต่อผู้ใช้คือหน้าเว็บ ส่วนประมวลผลตรวจสิทธิ์ ทำรายการตามกฎ และบันทึกประวัติ\n[คลิก 3] ข้อมูลทั้งหมดเก็บที่ส่วนจัดเก็บข้อมูล ใช้ PostgreSQL\n[คลิก 4] และพึ่งระบบภายนอกแค่สองตัว TU REST API ไว้ยืนยันตัวตนด้วยบัญชีมหาวิทยาลัย กับ LINE Messaging API ไว้ส่งแจ้งเตือน ลิงก์ในข้อความพาผู้ใช้กลับมาที่หน้าเว็บ\n\nถ้าอาจารย์ถาม: ต้นแบบติดตั้งบน Vercel ใช้ Next.js กับ PostgreSQL ส่ง LINE จริง แต่ TU REST API ยังไม่ได้สิทธิ์ใช้ ต้นแบบจึงใช้รหัสเชื่อมบัญชีแบบใช้ครั้งเดียวที่ผู้ดูแลระบบออกให้แทน (หัวข้อ 4.3)\nกดถัดไปอีกครั้งเพื่อออกจากซูมและไปหน้าสิทธิ์\n\nรายละเอียดที่ย้ายออกจากสไลด์: ส่วนติดต่อผู้ใช้ หน้าเว็บสำหรับมือถือ เปิดได้ทั้งเบราว์เซอร์และในแอป LINE / ส่วนประมวลผล ตรวจสิทธิ์ ทำรายการตามกฎ บันทึกประวัติ ส่งแจ้งเตือนตามเหตุการณ์และตามเวลา / ส่วนจัดเก็บข้อมูล ผู้ใช้ ครุภัณฑ์ ห้อง คำขอ ผลทบทวน ประวัติ (PostgreSQL) / TU REST API ยืนยันตัวตนด้วยบัญชีมหาวิทยาลัย ระบบไม่เก็บรหัสผ่าน / LINE Messaging API ส่งแจ้งเตือนและริชเมนู รับเหตุการณ์จาก LINE"
   },
   {
-   "id": "erd",
+   "section": "p3",
    "no": "9",
+   "speaker": "คน 5",
+   "id": "b-ucd",
+   "title": "Use Case Diagram",
+   "headline": "Use Case Diagram",
+   "nodes": [
+    {
+     "type": "image",
+     "asset": "ucd",
+     "x": 80,
+     "y": 172,
+     "w": 640,
+     "h": 676,
+     "zoomable": true,
+     "frame": true,
+     "alt": "รูป 5.1 Use Case Diagram"
+    },
+    {
+     "type": "table",
+     "x": 760,
+     "y": 172,
+     "w": 760,
+     "cols": [
+      290,
+      470
+     ],
+     "size": 20,
+     "head": [
+      "Actor",
+      "Use Case"
+     ],
+     "rows": [
+      [
+       "ผู้รับผิดชอบครุภัณฑ์",
+       "UC-01 ดูรายการและรายละเอียด\nUC-02 ทบทวนตามรอบ\nUC-03 ย้ายหรือส่งต่อ\nUC-05 ดูประวัติ"
+      ],
+      [
+       "ผู้ดูแลระบบ",
+       "UC-03 ทำแทนโดยระบุเหตุผล\nUC-05 ดูประวัติทั้งสาขา"
+      ],
+      [
+       "ผู้รับครุภัณฑ์คนใหม่",
+       "UC-04 ตอบคำขอส่งต่อ"
+      ],
+      [
+       "Application Line",
+       "ระบบภายนอกที่ส่งแจ้งเตือน (LINE Messaging API) ใน UC-02 UC-03 UC-04"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "x": 760,
+     "y": 690,
+     "w": 760,
+     "text": "แผนภาพแสดงเฉพาะ Use Case หลัก ฟังก์ชันสนับสนุน เช่น เปิดรอบทบทวนอัตโนมัติ เชื่อมบัญชี LINE ตั้งค่าแจ้งเตือน อยู่ในหัวข้อ 6.3",
+     "size": 17,
+     "color": "#333"
+    }
+   ],
+   "notes": "[คน 5  ประมาณ 40 วินาที  ไม่มีคลิก กดรูปเพื่อขยายได้]\n\nก่อนดูข้อมูล ขอสรุป Use Case ทั้งหมดของระบบ มี Use Case หลัก 5 ตัว และ Actor 4 ตัว\nผู้รับผิดชอบครุภัณฑ์ใช้ UC-01 ดูและค้นหา UC-02 ทบทวนตามรอบ UC-03 ย้ายหรือส่งต่อ และ UC-05 ดูประวัติ\nผู้รับครุภัณฑ์คนใหม่มี UC-04 ตอบคำขอส่งต่อ\nผู้ดูแลระบบมีแค่ UC-03 ทำรายการแทนโดยระบุเหตุผล กับ UC-05 ดูประวัติทั้งสาขา\nApplication Line คือระบบภายนอกที่ส่งแจ้งเตือนใน UC-02 UC-03 UC-04\nเดโมที่เห็นไปแล้ว TC-01 คือ UC-03 กับ UC-04 TC-02 คือ UC-02 และ TC-03 คือ UC-01 กับ UC-05\nActor เหล่านี้คือที่มาของคอลัมน์ในตารางสิทธิ์หน้าถัดไป",
+   "seconds": 40
+  },
+  {
+   "id": "perm",
+   "no": "10",
+   "section": "p3",
+   "title": "สิทธิ์แต่ละบทบาท",
+   "speaker": "คน 5",
+   "seconds": 40,
+   "headline": "สิทธิ์ตามบทบาท",
+   "nodes": [
+    {
+     "type": "table",
+     "x": 80,
+     "y": 180,
+     "w": 1440,
+     "cols": [
+      500,
+      240,
+      240,
+      210,
+      250
+     ],
+     "size": 24,
+     "headSize": 20,
+     "rowH": 68,
+     "center": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "head": [
+      "งาน",
+      "ผู้รับผิดชอบ\n(ของตน)",
+      "ผู้รับผิดชอบ\n(ของผู้อื่น)",
+      "ผู้รับคนใหม่",
+      "ผู้ดูแลระบบ"
+     ],
+     "rows": [
+      [
+       "ดูและค้นหา (UC-01)",
+       "✓",
+       "✓",
+       "✓",
+       "–"
+      ],
+      [
+       "ทบทวนตามรอบ (UC-02)",
+       "✓",
+       "–",
+       "–",
+       "–"
+      ],
+      [
+       "ย้าย ส่งต่อ (UC-03)",
+       "✓",
+       "–",
+       "–",
+       "✓ ทำแทน"
+      ],
+      [
+       "ยกเลิกคำขอ (UC-03)",
+       "✓ ของตน",
+       "–",
+       "–",
+       "✓ ของตน"
+      ],
+      [
+       "ตอบรับ ปฏิเสธ (UC-04)",
+       "–",
+       "–",
+       "✓",
+       "–"
+      ],
+      [
+       "ดูประวัติ (UC-05)",
+       "✓",
+       "–",
+       "–",
+       "✓ ทั้งสาขา"
+      ]
+     ],
+     "colHl": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       2,
+       2
+      ],
+      "3": [
+       3,
+       3
+      ],
+      "4": [
+       4,
+       4
+      ]
+     }
+    },
+    {
+     "type": "box",
+     "x": 80,
+     "y": 730,
+     "w": 1440,
+     "h": 110,
+     "fill": "white",
+     "text": "ผู้ดูแลระบบไม่ได้ใช้ UC-01 แต่ระบุครุภัณฑ์ด้วยเลขครุภัณฑ์ใน UC-03 (ทำแทน) และ UC-05 (ดูประวัติทั้งสาขา)\nกรรมการตรวจนับ ใช้บัญชีบุคลากรค้นหาทั้งสาขา",
+     "size": 22,
+     "pad": "8px 18px"
+    }
+   ],
+   "notes": "[คน 5  ประมาณ 40 วินาที  4 คลิก ไฮไลต์ทีละบทบาท]\n\nตารางนี้คือสิทธิ์ของแต่ละบทบาท\n[คลิก 1] ผู้รับผิดชอบทำได้ครบกับของของตัวเอง ทั้งดู ทบทวน ย้าย ส่งต่อ และดูประวัติ\n[คลิก 2] แต่กับของของคนอื่น ทำได้แค่ดูและค้นหา\n[คลิก 3] ผู้รับคนใหม่มีหน้าที่เดียว คือกดรับหรือปฏิเสธคำขอที่ส่งมาหาตัวเอง\n[คลิก 4] ผู้ดูแลระบบไม่ได้ใช้หน้าดูและค้นหาของ UC-01 เพราะใน Use Case Diagram ไม่ได้เป็น Actor ของ UC-01 แต่ระบุครุภัณฑ์ด้วยเลขครุภัณฑ์โดยตรง ทำรายการแทนได้ แต่ต้องระบุเหตุผล และการส่งต่อที่ทำแทนก็ยังต้องให้ผู้รับกดรับเหมือนเดิม ดูประวัติได้ทั้งสาขา\n\nทุกครั้งที่เปิดลิงก์จาก LINE ระบบตรวจสิทธิ์ก่อนแสดงข้อมูล (หัวข้อ 7.2.1)\n\nรายละเอียดที่ย้ายออกจากสไลด์: กรรมการตรวจนับไม่ได้สิทธิ์อัตโนมัติ ถ้าเป็นบุคลากรของสาขาใช้บัญชีผู้รับผิดชอบค้นหาทั้งสาขา และกรองรายการที่ยังไม่ทบทวนได้ (หมายเหตุ หัวข้อ 4.2)"
+  },
+  {
+   "id": "erd",
+   "no": "11",
    "section": "p3",
    "title": "ข้อมูลที่เก็บ ERD",
    "speaker": "คน 5",
@@ -1688,7 +1867,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   },
   {
    "id": "release",
-   "no": "10",
+   "no": "12",
    "section": "p3",
    "title": "Release 1 ทำอะไร ไม่ทำอะไร",
    "speaker": "คน 6",
@@ -1986,7 +2165,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   },
   {
    "id": "metrics",
-   "no": "11",
+   "no": "13",
    "section": "p3",
    "title": "วัดผลอย่างไร",
    "speaker": "คน 6",
@@ -2340,7 +2519,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   },
   {
    "id": "thanks",
-   "no": "12",
+   "no": "14",
    "section": "p4",
    "title": "ขอบคุณ",
    "speaker": "คน 6",
@@ -2497,189 +2676,9 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
    }
   },
   {
-   "id": "perm",
+   "kind": "backup",
+   "section": "bk",
    "no": "1",
-   "section": "bk",
-   "title": "เบื้องหลังระบบ สิทธิ์แต่ละบทบาท",
-   "speaker": "คน 5",
-   "seconds": 40,
-   "headline": "สิทธิ์ตามบทบาท",
-   "nodes": [
-    {
-     "type": "table",
-     "x": 80,
-     "y": 180,
-     "w": 1440,
-     "cols": [
-      500,
-      240,
-      240,
-      210,
-      250
-     ],
-     "size": 24,
-     "headSize": 20,
-     "rowH": 68,
-     "center": [
-      1,
-      2,
-      3,
-      4
-     ],
-     "head": [
-      "งาน",
-      "ผู้รับผิดชอบ\n(ของตน)",
-      "ผู้รับผิดชอบ\n(ของผู้อื่น)",
-      "ผู้รับคนใหม่",
-      "ผู้ดูแลระบบ"
-     ],
-     "rows": [
-      [
-       "ดู ค้นหา (UC-01)",
-       "✓",
-       "✓",
-       "✓",
-       "–"
-      ],
-      [
-       "ทบทวนตามรอบ (UC-02)",
-       "✓",
-       "–",
-       "–",
-       "–"
-      ],
-      [
-       "ย้าย ส่งต่อ (UC-03)",
-       "✓",
-       "–",
-       "–",
-       "✓ ทำแทน"
-      ],
-      [
-       "ยกเลิกคำขอ (UC-03)",
-       "✓ ของตน",
-       "–",
-       "–",
-       "✓ ของตน"
-      ],
-      [
-       "ตอบรับ ปฏิเสธ (UC-04)",
-       "–",
-       "–",
-       "✓",
-       "–"
-      ],
-      [
-       "ดูประวัติ (UC-05)",
-       "✓",
-       "–",
-       "–",
-       "✓ ทั้งสาขา"
-      ]
-     ],
-     "colHl": {
-      "1": [
-       1,
-       1
-      ],
-      "2": [
-       2,
-       2
-      ],
-      "3": [
-       3,
-       3
-      ],
-      "4": [
-       4,
-       4
-      ]
-     }
-    },
-    {
-     "type": "box",
-     "x": 80,
-     "y": 742,
-     "w": 1440,
-     "h": 92,
-     "fill": "white",
-     "text": "กรรมการตรวจนับ ใช้บัญชีบุคลากรค้นหาทั้งสาขา",
-     "size": 22,
-     "pad": "8px 18px"
-    }
-   ],
-   "notes": "[คน 5  ประมาณ 40 วินาที  4 คลิก ไฮไลต์ทีละบทบาท]\n\nตารางนี้คือสิทธิ์ของแต่ละบทบาท\n[คลิก 1] ผู้รับผิดชอบทำได้ครบกับของของตัวเอง ทั้งดู ทบทวน ย้าย ส่งต่อ และดูประวัติ\n[คลิก 2] แต่กับของของคนอื่น ทำได้แค่ดูและค้นหา\n[คลิก 3] ผู้รับคนใหม่มีหน้าที่เดียว คือกดรับหรือปฏิเสธคำขอที่ส่งมาหาตัวเอง\n[คลิก 4] ผู้ดูแลระบบทำรายการแทนได้ แต่ต้องระบุเหตุผล และการส่งต่อที่ทำแทนก็ยังต้องให้ผู้รับกดรับเหมือนเดิม ดูประวัติได้ทั้งสาขา\n\nทุกครั้งที่เปิดลิงก์จาก LINE ระบบตรวจสิทธิ์ก่อนแสดงข้อมูล (หัวข้อ 7.2.1)\n\nรายละเอียดที่ย้ายออกจากสไลด์: กรรมการตรวจนับไม่ได้สิทธิ์อัตโนมัติ ถ้าเป็นบุคลากรของสาขาใช้บัญชีผู้รับผิดชอบค้นหาทั้งสาขา และกรองรายการที่ยังไม่ทบทวนได้ (หมายเหตุ หัวข้อ 4.2)",
-   "kind": "backup"
-  },
-  {
-   "kind": "backup",
-   "section": "bk",
-   "no": "2",
-   "speaker": "ตามที่อาจารย์ถาม",
-   "id": "b-ucd",
-   "title": "Use Case Diagram",
-   "headline": "Use Case Diagram",
-   "nodes": [
-    {
-     "type": "image",
-     "asset": "ucd",
-     "x": 80,
-     "y": 172,
-     "w": 640,
-     "h": 676,
-     "zoomable": true,
-     "frame": true,
-     "alt": "รูป 5.1 Use Case Diagram"
-    },
-    {
-     "type": "table",
-     "x": 760,
-     "y": 172,
-     "w": 760,
-     "cols": [
-      290,
-      470
-     ],
-     "size": 20,
-     "head": [
-      "Actor",
-      "Use Case"
-     ],
-     "rows": [
-      [
-       "ผู้รับผิดชอบครุภัณฑ์",
-       "UC-01 ดูรายการและรายละเอียด\nUC-02 ทบทวนตามรอบ\nUC-03 ย้ายหรือส่งต่อ\nUC-05 ดูประวัติ"
-      ],
-      [
-       "ผู้ดูแลระบบ",
-       "UC-03 ทำแทนโดยระบุเหตุผล\nUC-05 ดูประวัติทั้งสาขา"
-      ],
-      [
-       "ผู้รับครุภัณฑ์คนใหม่",
-       "UC-04 ตอบคำขอส่งต่อ"
-      ],
-      [
-       "Application Line",
-       "ระบบภายนอกที่ส่งแจ้งเตือน (LINE Messaging API) ใน UC-02 UC-03 UC-04"
-      ]
-     ]
-    },
-    {
-     "type": "text",
-     "x": 760,
-     "y": 690,
-     "w": 760,
-     "text": "แผนภาพแสดงเฉพาะ Use Case หลัก ฟังก์ชันสนับสนุน เช่น เปิดรอบทบทวนอัตโนมัติ เชื่อมบัญชี LINE ตั้งค่าแจ้งเตือน อยู่ในหัวข้อ 6.3",
-     "size": 17,
-     "color": "#333"
-    }
-   ],
-   "notes": "กดที่รูปเพื่อขยาย กด Esc เพื่อปิด"
-  },
-  {
-   "kind": "backup",
-   "section": "bk",
-   "no": "3",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-puc",
    "title": "Product Use Case",
@@ -2742,7 +2741,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "4",
+   "no": "2",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-uc1",
    "title": "UC-01 ดูรายการและรายละเอียดครุภัณฑ์",
@@ -2855,7 +2854,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "5",
+   "no": "3",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-uc2",
    "title": "UC-02 ทบทวนครุภัณฑ์ตามรอบ",
@@ -2968,7 +2967,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "6",
+   "no": "4",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-uc3",
    "title": "UC-03 ทำรายการย้ายหรือส่งต่อผู้รับผิดชอบ",
@@ -3081,7 +3080,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "7",
+   "no": "5",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-uc4",
    "title": "UC-04 ตอบคำขอส่งต่อครุภัณฑ์",
@@ -3194,7 +3193,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "8",
+   "no": "6",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-uc5",
    "title": "UC-05 ดูประวัติการเปลี่ยนแปลงครุภัณฑ์",
@@ -3307,7 +3306,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "9",
+   "no": "7",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-dd",
    "title": "Data Dictionary",
@@ -3393,7 +3392,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "10",
+   "no": "8",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-crud",
    "title": "CRUD Matrix",
@@ -3606,7 +3605,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "11",
+   "no": "9",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-ui1",
    "title": "หน้าจอเว็บ 1 เข้าสู่ระบบ ดูและค้นหา",
@@ -3718,7 +3717,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "12",
+   "no": "10",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-ui2",
    "title": "หน้าจอเว็บ 2 รายละเอียด ทบทวน และย้าย",
@@ -3830,7 +3829,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "13",
+   "no": "11",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-ui3",
    "title": "หน้าจอเว็บ 3 ตรวจสอบก่อนส่ง และคำขอ",
@@ -3902,7 +3901,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "14",
+   "no": "12",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-ui4",
    "title": "หน้าจอใน LINE 1 เชื่อมบัญชี และทบทวน",
@@ -3994,7 +3993,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "15",
+   "no": "13",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-ui5",
    "title": "หน้าจอใน LINE 2 คำขอส่งต่อ และริชเมนู",
@@ -4106,7 +4105,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "16",
+   "no": "14",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-context",
    "title": "Context Diagram",
@@ -4129,7 +4128,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "17",
+   "no": "15",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-bom",
    "title": "Business Objective Model",
@@ -4152,7 +4151,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "18",
+   "no": "16",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-ftree",
    "title": "Feature Tree",
@@ -4175,7 +4174,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "19",
+   "no": "17",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-fish",
    "title": "Fishbone Diagram ก้างปลา",
@@ -4198,7 +4197,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "20",
+   "no": "18",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-sm",
    "title": "ตัวชี้วัดครบ 9 ตัว",
@@ -4289,7 +4288,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "21",
+   "no": "19",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-prio",
    "title": "ลำดับความสำคัญของโครงงาน",
@@ -4353,7 +4352,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "22",
+   "no": "20",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-env",
    "title": "สภาพแวดล้อมการใช้งานและ Hardware",
@@ -4411,7 +4410,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "23",
+   "no": "21",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-sw",
    "title": "ซอฟต์แวร์ที่ใช้และส่วนต่อประสาน",
@@ -4487,7 +4486,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "24",
+   "no": "22",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-members",
    "title": "สมาชิกกลุ่ม",
@@ -4541,7 +4540,7 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
   {
    "kind": "backup",
    "section": "bk",
-   "no": "25",
+   "no": "23",
    "speaker": "ตามที่อาจารย์ถาม",
    "id": "b-risk",
    "title": "ความเสี่ยง RI-1 ถึง RI-5",
