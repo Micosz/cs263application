@@ -21,7 +21,7 @@ const deck = path.join(root, "public/slides/index.html");
 const args = process.argv.slice(2);
 const all = args.includes("--all");
 const outArg = args.find((a) => a !== "--all");
-const out = path.resolve(outArg || path.join(root, "docs/slides/ภาคพิเศษ_5_finalProject_slide.pdf"));
+const out = path.resolve(outArg || path.join(root, "docs/slides/5_finalProject_slide.pdf"));
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
