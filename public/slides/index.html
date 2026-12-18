@@ -1534,153 +1534,11 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
      }
     ]
    },
-   "notes": "[กดถัดไปเพื่อซูมรูปและเพิ่มทีละชั้น]\n[คน 5  ประมาณ 1 นาที 10 วินาที  4 คลิก ทั้งหมดอยู่ในโหมดซูมแผนภาพ]\n\n[คลิก 1 เปิดซูม] ฝั่งผู้ใช้มีแค่สองทาง คือเว็บเบราว์เซอร์บนมือถือ กับแอป LINE ที่ทุกคนมีอยู่แล้ว\n[คลิก 2] ตัวระบบแบ่งตามหน้าที่ ส่วนติดต่อผู้ใช้คือหน้าเว็บ ส่วนประมวลผลตรวจสิทธิ์ ทำรายการตามกฎ และบันทึกประวัติ\n[คลิก 3] ข้อมูลทั้งหมดเก็บที่ส่วนจัดเก็บข้อมูล ใช้ PostgreSQL\n[คลิก 4] และพึ่งระบบภายนอกแค่สองตัว TU REST API ไว้ยืนยันตัวตนด้วยบัญชีมหาวิทยาลัย กับ LINE Messaging API ไว้ส่งแจ้งเตือน ลิงก์ในข้อความพาผู้ใช้กลับมาที่หน้าเว็บ\n\nถ้าอาจารย์ถาม: ต้นแบบติดตั้งบน Vercel ใช้ Next.js กับ PostgreSQL ส่ง LINE จริง แต่ TU REST API ยังไม่ได้สิทธิ์ใช้ ต้นแบบจึงใช้รหัสเชื่อมบัญชีแบบใช้ครั้งเดียวที่ผู้ดูแลระบบออกให้แทน (หัวข้อ 4.3)\nกดถัดไปอีกครั้งเพื่อออกจากซูมและไปหน้า Use Case Diagram\n\nรายละเอียดที่ย้ายออกจากสไลด์: ส่วนติดต่อผู้ใช้ หน้าเว็บสำหรับมือถือ เปิดได้ทั้งเบราว์เซอร์และในแอป LINE / ส่วนประมวลผล ตรวจสิทธิ์ ทำรายการตามกฎ บันทึกประวัติ ส่งแจ้งเตือนตามเหตุการณ์และตามเวลา / ส่วนจัดเก็บข้อมูล ผู้ใช้ ครุภัณฑ์ ห้อง คำขอ ผลทบทวน ประวัติ (PostgreSQL) / TU REST API ยืนยันตัวตนด้วยบัญชีมหาวิทยาลัย ระบบไม่เก็บรหัสผ่าน / LINE Messaging API ส่งแจ้งเตือนและริชเมนู รับเหตุการณ์จาก LINE"
-  },
-  {
-   "section": "p3",
-   "no": "9",
-   "speaker": "คน 5",
-   "id": "b-ucd",
-   "title": "Use Case Diagram",
-   "headline": "Use Case Diagram",
-   "nodes": [
-    {
-     "type": "image",
-     "asset": "ucd",
-     "x": 440,
-     "y": 168,
-     "w": 660,
-     "h": 690,
-     "zoomable": true,
-     "frame": true,
-     "alt": "รูป 5.1 Use Case Diagram"
-    },
-    {
-     "type": "html",
-     "x": 1170,
-     "y": 720,
-     "w": 330,
-     "h": 140,
-     "html": "\u003cdiv style=\"position:relative;width:100%;height:100%\">\u003cstyle>.ucw{position:absolute;left:0;bottom:0}.ucp{opacity:0;transform:scale(.3);transform-origin:50% 100%}@keyframes ucpop{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}@keyframes ucwalk{0%{left:0}40%{left:150px}50%{left:150px}90%{left:0}100%{left:0}}@keyframes ucbob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}.slide.active .ucw{animation:ucwalk 9s ease-in-out 3s infinite}.slide.active .ucp{animation:ucpop .45s ease-out 2.5s both}.slide.active .ucb{animation:ucbob .6s ease-in-out 3s infinite alternate}\u003c/style>\u003cdiv class=\"ucw\">\u003cdiv class=\"ucp\">\u003cdiv class=\"ucb\">\u003csvg viewBox=\"0 78 250 200\" width=\"150\" height=\"120\" fill=\"none\" stroke=\"#222\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" xmlns=\"http://www.w3.org/2000/svg\">\u003cg transform=\"translate(250,0) scale(-1,1)\">\u003crect x=\"58\" y=\"86\" width=\"124\" height=\"86\" rx=\"10\" fill=\"#fff\"/>\u003crect x=\"72\" y=\"98\" width=\"96\" height=\"62\" rx=\"4\"/>\u003ccircle cx=\"104\" cy=\"116\" r=\"13\" fill=\"#fff\"/>\u003ccircle cx=\"136\" cy=\"116\" r=\"13\" fill=\"#fff\"/>\u003ccircle cx=\"104\" cy=\"118\" r=\"5\" fill=\"#222\"/>\u003ccircle cx=\"136\" cy=\"118\" r=\"5\" fill=\"#222\"/>\u003cpath d=\"M106 140c8 8 20 8 28 0\" stroke-width=\"5\"/>\u003cpath d=\"M40 180h160l14 22H26z\" fill=\"#fff\"/>\u003cpath d=\"M96 202l-8 64M144 202l8 64M76 266h16M148 266h16\"/>\u003cpath d=\"M44 132c-14 4-22 16-24 30\"/>\u003ccircle cx=\"20\" cy=\"166\" r=\"6\"/>\u003cpath d=\"M196 130c16 0 30-2 44-8\"/>\u003ccircle cx=\"244\" cy=\"120\" r=\"7\"/>\u003cpath d=\"M30 216 C32.4 225.6 32.4 225.6 42 228 C32.4 230.4 32.4 230.4 30 240 C27.6 230.4 27.6 230.4 18 228 C27.6 225.6 27.6 225.6 30 216Z\" fill=\"#FFD13F\" stroke-width=\"4\"/>\u003cpath d=\"M226 213 C227.8 220.2 227.8 220.2 235 222 C227.8 223.8 227.8 223.8 226 231 C224.2 223.8 224.2 223.8 217 222 C224.2 220.2 224.2 220.2 226 213Z\" fill=\"#FFD13F\" stroke-width=\"4\"/>\u003c/g>\u003c/svg>\u003c/div>\u003c/div>\u003c/div>\u003c/div>"
-    }
-   ],
-   "notes": "[คน 5  ประมาณ 40 วินาที  ไม่มีคลิก กดรูปเพื่อขยายได้]\n\nก่อนดูข้อมูล ขอสรุป Use Case ทั้งหมดของระบบ มี Use Case หลัก 5 ตัว และ Actor 4 ตัว\nผู้รับผิดชอบครุภัณฑ์ใช้ UC-01 ดูและค้นหา UC-02 ทบทวนตามรอบ UC-03 ย้ายหรือส่งต่อ และ UC-05 ดูประวัติ\nผู้รับครุภัณฑ์คนใหม่มี UC-04 ตอบคำขอส่งต่อ\nผู้ดูแลระบบมีแค่ UC-03 ทำรายการแทนโดยระบุเหตุผล กับ UC-05 ดูประวัติทั้งสาขา\nApplication Line คือ LINE Messaging API ระบบภายนอกที่ส่งแจ้งเตือนใน UC-02 UC-03 UC-04\nเดโมที่เห็นไปแล้ว TC-01 คือ UC-03 กับ UC-04 TC-02 คือ UC-02 และ TC-03 คือ UC-01 กับ UC-05\nActor เหล่านี้คือที่มาของคอลัมน์ในตารางสิทธิ์หน้าถัดไป",
-   "seconds": 40
-  },
-  {
-   "id": "perm",
-   "no": "10",
-   "section": "p3",
-   "title": "สิทธิ์แต่ละบทบาท",
-   "speaker": "คน 5",
-   "seconds": 40,
-   "headline": "สิทธิ์ตามบทบาท",
-   "nodes": [
-    {
-     "type": "table",
-     "x": 80,
-     "y": 180,
-     "w": 1440,
-     "cols": [
-      500,
-      240,
-      240,
-      210,
-      250
-     ],
-     "size": 24,
-     "headSize": 20,
-     "rowH": 68,
-     "center": [
-      1,
-      2,
-      3,
-      4
-     ],
-     "head": [
-      "งาน",
-      "ผู้รับผิดชอบ\n(ของตน)",
-      "ผู้รับผิดชอบ\n(ของผู้อื่น)",
-      "ผู้รับคนใหม่",
-      "ผู้ดูแลระบบ"
-     ],
-     "rows": [
-      [
-       "ดูและค้นหา (UC-01)",
-       "✓",
-       "✓",
-       "✓",
-       "–"
-      ],
-      [
-       "ทบทวนตามรอบ (UC-02)",
-       "✓",
-       "–",
-       "–",
-       "–"
-      ],
-      [
-       "ย้าย ส่งต่อ (UC-03)",
-       "✓",
-       "–",
-       "–",
-       "✓ ทำแทน"
-      ],
-      [
-       "ยกเลิกคำขอ (UC-03)",
-       "✓ ของตน",
-       "–",
-       "–",
-       "✓ ของตน"
-      ],
-      [
-       "ตอบรับ ปฏิเสธ (UC-04)",
-       "–",
-       "–",
-       "✓",
-       "–"
-      ],
-      [
-       "ดูประวัติ (UC-05)",
-       "✓",
-       "–",
-       "–",
-       "✓ ทั้งสาขา"
-      ]
-     ],
-     "colHl": {
-      "1": [
-       1,
-       1
-      ],
-      "2": [
-       2,
-       2
-      ],
-      "3": [
-       3,
-       3
-      ],
-      "4": [
-       4,
-       4
-      ]
-     }
-    },
-    {
-     "type": "html",
-     "x": 0,
-     "y": 650,
-     "w": 1600,
-     "h": 230,
-     "html": "\u003cdiv style=\"position:relative;width:100%;height:100%\">\u003cstyle>.pmw{position:absolute;top:0;left:555.0px;width:290px;height:230px}.pmp{opacity:0;transform:scale(.3);transform-origin:50% 100%;display:flex;flex-direction:column;align-items:center}.pmb{position:relative;background:#fff;border:3px solid #222;border-radius:14px;height:46px;width:290px;box-sizing:border-box}.pmb:after{content:'';position:absolute;left:50%;bottom:-12px;width:18px;height:18px;background:#fff;border-right:3px solid #222;border-bottom:3px solid #222;transform:translateX(-50%) rotate(45deg)}.pmt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:21px Sriracha, Mali, DeckThai, sans-serif;color:#222;white-space:nowrap;opacity:0}.pmbody{margin-top:16px}@keyframes pmmove{0%{left:555.0px}40.48%{left:555.0px}44.29%{left:795.0px}68.10%{left:795.0px}71.90%{left:1020.0px}95.71%{left:1020.0px}100.00%{left:1250.0px}}@keyframes pmpop{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}@keyframes pmbob{from{transform:translateY(0)}to{transform:translateY(-6px)}}.slide.active .pmw{animation:pmmove 21.0s ease-in-out forwards}.slide.active .pmp{animation:pmpop .45s ease-out 2.5s both}.slide.active .pmbody{animation:pmbob .5s ease-in-out 3s infinite alternate}@keyframes pmt0{0%{opacity:0}10.48%{opacity:0}11.90%{opacity:1}42.38%{opacity:1}43.33%{opacity:0}100%{opacity:0}}.slide.active .pmt0{animation:pmt0 21.0s linear forwards}@keyframes pmt1{0%{opacity:0}42.86%{opacity:0}44.29%{opacity:1}70.00%{opacity:1}70.95%{opacity:0}100%{opacity:0}}.slide.active .pmt1{animation:pmt1 21.0s linear forwards}@keyframes pmt2{0%{opacity:0}70.48%{opacity:0}71.90%{opacity:1}98.10%{opacity:1}99.05%{opacity:0}100%{opacity:0}}.slide.active .pmt2{animation:pmt2 21.0s linear forwards}@keyframes pmt3{0%{opacity:0}99.95%{opacity:0}100%{opacity:1}}.slide.active .pmt3{animation:pmt3 21.0s linear forwards}\u003c/style>\u003cdiv class=\"pmw\">\u003cdiv class=\"pmp\">\u003cdiv class=\"pmb\">\u003cdiv class=\"pmt pmt0\">ของตัวเองทำได้ครบ\u003c/div>\u003cdiv class=\"pmt pmt1\">ของคนอื่นดูได้อย่างเดียว\u003c/div>\u003cdiv class=\"pmt pmt2\">รับหรือปฏิเสธเท่านั้น\u003c/div>\u003cdiv class=\"pmt pmt3\">ทำแทนได้ แต่ต้องใส่เหตุผล\u003c/div>\u003c/div>\u003cdiv class=\"pmbody\">\u003csvg viewBox=\"0 78 250 200\" width=\"150\" height=\"120\" fill=\"none\" stroke=\"#222\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" xmlns=\"http://www.w3.org/2000/svg\">\u003cg transform=\"translate(250,0) scale(-1,1)\">\u003crect x=\"58\" y=\"86\" width=\"124\" height=\"86\" rx=\"10\" fill=\"#fff\"/>\u003crect x=\"72\" y=\"98\" width=\"96\" height=\"62\" rx=\"4\"/>\u003ccircle cx=\"104\" cy=\"116\" r=\"13\" fill=\"#fff\"/>\u003ccircle cx=\"136\" cy=\"116\" r=\"13\" fill=\"#fff\"/>\u003ccircle cx=\"104\" cy=\"118\" r=\"5\" fill=\"#222\"/>\u003ccircle cx=\"136\" cy=\"118\" r=\"5\" fill=\"#222\"/>\u003cpath d=\"M106 140c8 8 20 8 28 0\" stroke-width=\"5\"/>\u003cpath d=\"M40 180h160l14 22H26z\" fill=\"#fff\"/>\u003cpath d=\"M96 202l-8 64M144 202l8 64M76 266h16M148 266h16\"/>\u003cpath d=\"M44 132c-14 4-22 16-24 30\"/>\u003ccircle cx=\"20\" cy=\"166\" r=\"6\"/>\u003cpath d=\"M196 130c16 0 30-2 44-8\"/>\u003ccircle cx=\"244\" cy=\"120\" r=\"7\"/>\u003cpath d=\"M30 216 C32.4 225.6 32.4 225.6 42 228 C32.4 230.4 32.4 230.4 30 240 C27.6 230.4 27.6 230.4 18 228 C27.6 225.6 27.6 225.6 30 216Z\" fill=\"#FFD13F\" stroke-width=\"4\"/>\u003cpath d=\"M226 213 C227.8 220.2 227.8 220.2 235 222 C227.8 223.8 227.8 223.8 226 231 C224.2 223.8 224.2 223.8 217 222 C224.2 220.2 224.2 220.2 226 213Z\" fill=\"#FFD13F\" stroke-width=\"4\"/>\u003c/g>\u003c/svg>\u003c/div>\u003c/div>\u003c/div>\u003c/div>"
-    }
-   ],
-   "notes": "[คน 5  ประมาณ 40 วินาที  4 คลิก ไฮไลต์ทีละบทบาท]\n\nตารางนี้คือสิทธิ์ของแต่ละบทบาท\n[คลิก 1] ผู้รับผิดชอบทำได้ครบกับของของตัวเอง ทั้งดู ทบทวน ย้าย ส่งต่อ และดูประวัติ\n[คลิก 2] แต่กับของของคนอื่น ทำได้แค่ดูและค้นหา\n[คลิก 3] ผู้รับคนใหม่มีหน้าที่เดียว คือกดรับหรือปฏิเสธคำขอที่ส่งมาหาตัวเอง\n[คลิก 4] ผู้ดูแลระบบไม่ได้ใช้หน้าดูและค้นหาของ UC-01 เพราะใน Use Case Diagram ไม่ได้เป็น Actor ของ UC-01 แต่ระบุครุภัณฑ์ด้วยเลขครุภัณฑ์โดยตรง ทำรายการแทนได้ แต่ต้องระบุเหตุผล และการส่งต่อที่ทำแทนก็ยังต้องให้ผู้รับกดรับเหมือนเดิม ดูประวัติได้ทั้งสาขา\n\nทุกครั้งที่เปิดลิงก์จาก LINE ระบบตรวจสิทธิ์ก่อนแสดงข้อมูล (หัวข้อ 7.2.1)\n\nรายละเอียดที่ย้ายออกจากสไลด์: กรรมการตรวจนับไม่ได้สิทธิ์อัตโนมัติ ถ้าเป็นบุคลากรของสาขาใช้บัญชีผู้รับผิดชอบค้นหาทั้งสาขา และกรองรายการที่ยังไม่ทบทวนได้ (หมายเหตุ หัวข้อ 4.2)"
+   "notes": "[กดถัดไปเพื่อซูมรูปและเพิ่มทีละชั้น]\n[คน 5  ประมาณ 1 นาที 10 วินาที  4 คลิก ทั้งหมดอยู่ในโหมดซูมแผนภาพ]\n\n[คลิก 1 เปิดซูม] ฝั่งผู้ใช้มีแค่สองทาง คือเว็บเบราว์เซอร์บนมือถือ กับแอป LINE ที่ทุกคนมีอยู่แล้ว\n[คลิก 2] ตัวระบบแบ่งตามหน้าที่ ส่วนติดต่อผู้ใช้คือหน้าเว็บ ส่วนประมวลผลตรวจสิทธิ์ ทำรายการตามกฎ และบันทึกประวัติ\n[คลิก 3] ข้อมูลทั้งหมดเก็บที่ส่วนจัดเก็บข้อมูล ใช้ PostgreSQL\n[คลิก 4] และพึ่งระบบภายนอกแค่สองตัว TU REST API ไว้ยืนยันตัวตนด้วยบัญชีมหาวิทยาลัย กับ LINE Messaging API ไว้ส่งแจ้งเตือน ลิงก์ในข้อความพาผู้ใช้กลับมาที่หน้าเว็บ\n\nถ้าอาจารย์ถาม: ต้นแบบติดตั้งบน Vercel ใช้ Next.js กับ PostgreSQL ส่ง LINE จริง แต่ TU REST API ยังไม่ได้สิทธิ์ใช้ ต้นแบบจึงใช้รหัสเชื่อมบัญชีแบบใช้ครั้งเดียวที่ผู้ดูแลระบบออกให้แทน (หัวข้อ 4.3)\nกดถัดไปอีกครั้งเพื่อออกจากซูมและไปหน้า ERD\n\nรายละเอียดที่ย้ายออกจากสไลด์: ส่วนติดต่อผู้ใช้ หน้าเว็บสำหรับมือถือ เปิดได้ทั้งเบราว์เซอร์และในแอป LINE / ส่วนประมวลผล ตรวจสิทธิ์ ทำรายการตามกฎ บันทึกประวัติ ส่งแจ้งเตือนตามเหตุการณ์และตามเวลา / ส่วนจัดเก็บข้อมูล ผู้ใช้ ครุภัณฑ์ ห้อง คำขอ ผลทบทวน ประวัติ (PostgreSQL) / TU REST API ยืนยันตัวตนด้วยบัญชีมหาวิทยาลัย ระบบไม่เก็บรหัสผ่าน / LINE Messaging API ส่งแจ้งเตือนและริชเมนู รับเหตุการณ์จาก LINE"
   },
   {
    "id": "erd",
-   "no": "11",
+   "no": "9",
    "section": "p3",
    "title": "ข้อมูลที่เก็บ ERD",
    "speaker": "คน 5",
@@ -1826,7 +1684,149 @@ table.node td.hl,table.node th.hl,table.node tr.hl td{background:#FFD13F;box-sha
      }
     ]
    },
-   "notes": "[กดถัดไปเพื่อซูมและเพิ่มทีละชั้น]\n[คน 5  ประมาณ 1 นาที 10 วินาที  5 คลิก ทั้งหมดอยู่ในโหมดซูมแผนภาพ]\n\nข้อมูลที่ระบบเก็บ เขียนเป็น ERD แบบ Chen\n[คลิก 1] แกนมีแค่สามตัว ผู้ใช้ ครุภัณฑ์ และห้อง ผู้ใช้หนึ่งคนรับผิดชอบครุภัณฑ์ได้หลายชิ้น ครุภัณฑ์หนึ่งชิ้นอยู่ในห้องเดียว\n[คลิก 2] คำขอส่งต่อผูกกับผู้ทำรายการ ผู้รับ ครุภัณฑ์ และห้องปลายทาง\n[คลิก 3] ทุกการเปลี่ยนแปลงลงในประวัติ บอกว่าใครทำ ทำกับชิ้นไหน และอ้างอิงคำขอได้ นี่คือสิ่งที่ทำให้ตามของได้\n[คลิก 4] รอบทบทวนครอบคลุมทุกรายการในทะเบียน ณ วันเปิดรอบ แต่ละรายการมีผลการทบทวนได้หนึ่งผล\n[คลิก 5] ที่เหลือเป็นข้อมูลประกอบ ประเภทครุภัณฑ์ บัญชี LINE และการตั้งค่าแจ้งเตือน\n\nถ้าอาจารย์ถาม: Data Dictionary และ CRUD Matrix อยู่ในสไลด์สำรอง\nส่งต่อคน 6: แล้ว Release แรกจะทำอะไรบ้าง\n\nรายละเอียดที่ย้ายออกจากสไลด์: แกน  ผู้ใช้ ครุภัณฑ์ ห้อง ผู้ใช้รับผิดชอบครุภัณฑ์ ครุภัณฑ์ตั้งอยู่ในห้อง / คำขอส่งต่อ ใครทำรายการ ใครเป็นผู้รับ ห้องปลายทาง / ประวัติการเปลี่ยนแปลง ห้อง ผู้รับผิดชอบ สภาพ ก่อนและหลัง อ้างอิงคำขอ / รอบทบทวน และผลการทบทวน ผลการพบ สภาพที่ตรวจพบ ห้องที่ตรวจพบ / ข้อมูลประกอบ ประเภทครุภัณฑ์ บัญชี LINE การตั้งค่าแจ้งเตือน"
+   "notes": "[กดถัดไปเพื่อซูมและเพิ่มทีละชั้น]\n[คน 5  ประมาณ 1 นาที 10 วินาที  5 คลิก ทั้งหมดอยู่ในโหมดซูมแผนภาพ]\n\nข้อมูลที่ระบบเก็บ เขียนเป็น ERD แบบ Chen\n[คลิก 1] แกนมีแค่สามตัว ผู้ใช้ ครุภัณฑ์ และห้อง ผู้ใช้หนึ่งคนรับผิดชอบครุภัณฑ์ได้หลายชิ้น ครุภัณฑ์หนึ่งชิ้นอยู่ในห้องเดียว\n[คลิก 2] คำขอส่งต่อผูกกับผู้ทำรายการ ผู้รับ ครุภัณฑ์ และห้องปลายทาง\n[คลิก 3] ทุกการเปลี่ยนแปลงลงในประวัติ บอกว่าใครทำ ทำกับชิ้นไหน และอ้างอิงคำขอได้ นี่คือสิ่งที่ทำให้ตามของได้\n[คลิก 4] รอบทบทวนครอบคลุมทุกรายการในทะเบียน ณ วันเปิดรอบ แต่ละรายการมีผลการทบทวนได้หนึ่งผล\n[คลิก 5] ที่เหลือเป็นข้อมูลประกอบ ประเภทครุภัณฑ์ บัญชี LINE และการตั้งค่าแจ้งเตือน\n\nถ้าอาจารย์ถาม: Data Dictionary และ CRUD Matrix อยู่ในสไลด์สำรอง\nกดถัดไปอีกครั้งเพื่อออกจากซูม แล้วต่อด้วย: ข้อมูลพวกนี้ ใครทำอะไรได้บ้าง ไปดูที่ Use Case Diagram\n\nรายละเอียดที่ย้ายออกจากสไลด์: แกน  ผู้ใช้ ครุภัณฑ์ ห้อง ผู้ใช้รับผิดชอบครุภัณฑ์ ครุภัณฑ์ตั้งอยู่ในห้อง / คำขอส่งต่อ ใครทำรายการ ใครเป็นผู้รับ ห้องปลายทาง / ประวัติการเปลี่ยนแปลง ห้อง ผู้รับผิดชอบ สภาพ ก่อนและหลัง อ้างอิงคำขอ / รอบทบทวน และผลการทบทวน ผลการพบ สภาพที่ตรวจพบ ห้องที่ตรวจพบ / ข้อมูลประกอบ ประเภทครุภัณฑ์ บัญชี LINE การตั้งค่าแจ้งเตือน"
+  },
+  {
+   "section": "p3",
+   "no": "10",
+   "speaker": "คน 5",
+   "id": "b-ucd",
+   "title": "Use Case Diagram",
+   "headline": "Use Case Diagram",
+   "nodes": [
+    {
+     "type": "image",
+     "asset": "ucd",
+     "x": 440,
+     "y": 168,
+     "w": 660,
+     "h": 690,
+     "zoomable": true,
+     "frame": true,
+     "alt": "รูป 5.1 Use Case Diagram"
+    },
+    {
+     "type": "html",
+     "x": 1170,
+     "y": 720,
+     "w": 330,
+     "h": 140,
+     "html": "\u003cdiv style=\"position:relative;width:100%;height:100%\">\u003cstyle>.ucw{position:absolute;left:0;bottom:0}.ucp{opacity:0;transform:scale(.3);transform-origin:50% 100%}@keyframes ucpop{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}@keyframes ucwalk{0%{left:0}40%{left:150px}50%{left:150px}90%{left:0}100%{left:0}}@keyframes ucbob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}.slide.active .ucw{animation:ucwalk 9s ease-in-out 3s infinite}.slide.active .ucp{animation:ucpop .45s ease-out 2.5s both}.slide.active .ucb{animation:ucbob .6s ease-in-out 3s infinite alternate}\u003c/style>\u003cdiv class=\"ucw\">\u003cdiv class=\"ucp\">\u003cdiv class=\"ucb\">\u003csvg viewBox=\"0 78 250 200\" width=\"150\" height=\"120\" fill=\"none\" stroke=\"#222\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" xmlns=\"http://www.w3.org/2000/svg\">\u003cg transform=\"translate(250,0) scale(-1,1)\">\u003crect x=\"58\" y=\"86\" width=\"124\" height=\"86\" rx=\"10\" fill=\"#fff\"/>\u003crect x=\"72\" y=\"98\" width=\"96\" height=\"62\" rx=\"4\"/>\u003ccircle cx=\"104\" cy=\"116\" r=\"13\" fill=\"#fff\"/>\u003ccircle cx=\"136\" cy=\"116\" r=\"13\" fill=\"#fff\"/>\u003ccircle cx=\"104\" cy=\"118\" r=\"5\" fill=\"#222\"/>\u003ccircle cx=\"136\" cy=\"118\" r=\"5\" fill=\"#222\"/>\u003cpath d=\"M106 140c8 8 20 8 28 0\" stroke-width=\"5\"/>\u003cpath d=\"M40 180h160l14 22H26z\" fill=\"#fff\"/>\u003cpath d=\"M96 202l-8 64M144 202l8 64M76 266h16M148 266h16\"/>\u003cpath d=\"M44 132c-14 4-22 16-24 30\"/>\u003ccircle cx=\"20\" cy=\"166\" r=\"6\"/>\u003cpath d=\"M196 130c16 0 30-2 44-8\"/>\u003ccircle cx=\"244\" cy=\"120\" r=\"7\"/>\u003cpath d=\"M30 216 C32.4 225.6 32.4 225.6 42 228 C32.4 230.4 32.4 230.4 30 240 C27.6 230.4 27.6 230.4 18 228 C27.6 225.6 27.6 225.6 30 216Z\" fill=\"#FFD13F\" stroke-width=\"4\"/>\u003cpath d=\"M226 213 C227.8 220.2 227.8 220.2 235 222 C227.8 223.8 227.8 223.8 226 231 C224.2 223.8 224.2 223.8 217 222 C224.2 220.2 224.2 220.2 226 213Z\" fill=\"#FFD13F\" stroke-width=\"4\"/>\u003c/g>\u003c/svg>\u003c/div>\u003c/div>\u003c/div>\u003c/div>"
+    }
+   ],
+   "notes": "[คน 5  ประมาณ 40 วินาที  ไม่มีคลิก กดรูปเพื่อขยายได้]\n\nต่อไปขอสรุป Use Case ทั้งหมดของระบบ มี Use Case หลัก 5 ตัว และ Actor 4 ตัว\nผู้รับผิดชอบครุภัณฑ์ใช้ UC-01 ดูและค้นหา UC-02 ทบทวนตามรอบ UC-03 ย้ายหรือส่งต่อ และ UC-05 ดูประวัติ\nผู้รับครุภัณฑ์คนใหม่มี UC-04 ตอบคำขอส่งต่อ\nผู้ดูแลระบบมีแค่ UC-03 ทำรายการแทนโดยระบุเหตุผล กับ UC-05 ดูประวัติทั้งสาขา\nApplication Line คือ LINE Messaging API ระบบภายนอกที่ส่งแจ้งเตือนใน UC-02 UC-03 UC-04\nเดโมที่เห็นไปแล้ว TC-01 คือ UC-03 กับ UC-04 TC-02 คือ UC-02 และ TC-03 คือ UC-01 กับ UC-05\nActor เหล่านี้คือที่มาของคอลัมน์ในตารางสิทธิ์หน้าถัดไป",
+   "seconds": 40
+  },
+  {
+   "id": "perm",
+   "no": "11",
+   "section": "p3",
+   "title": "สิทธิ์แต่ละบทบาท",
+   "speaker": "คน 5",
+   "seconds": 40,
+   "headline": "สิทธิ์ตามบทบาท",
+   "nodes": [
+    {
+     "type": "table",
+     "x": 80,
+     "y": 180,
+     "w": 1440,
+     "cols": [
+      500,
+      240,
+      240,
+      210,
+      250
+     ],
+     "size": 24,
+     "headSize": 20,
+     "rowH": 68,
+     "center": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "head": [
+      "งาน",
+      "ผู้รับผิดชอบ\n(ของตน)",
+      "ผู้รับผิดชอบ\n(ของผู้อื่น)",
+      "ผู้รับคนใหม่",
+      "ผู้ดูแลระบบ"
+     ],
+     "rows": [
+      [
+       "ดูและค้นหา (UC-01)",
+       "✓",
+       "✓",
+       "✓",
+       "–"
+      ],
+      [
+       "ทบทวนตามรอบ (UC-02)",
+       "✓",
+       "–",
+       "–",
+       "–"
+      ],
+      [
+       "ย้าย ส่งต่อ (UC-03)",
+       "✓",
+       "–",
+       "–",
+       "✓ ทำแทน"
+      ],
+      [
+       "ยกเลิกคำขอ (UC-03)",
+       "✓ ของตน",
+       "–",
+       "–",
+       "✓ ของตน"
+      ],
+      [
+       "ตอบรับ ปฏิเสธ (UC-04)",
+       "–",
+       "–",
+       "✓",
+       "–"
+      ],
+      [
+       "ดูประวัติ (UC-05)",
+       "✓",
+       "–",
+       "–",
+       "✓ ทั้งสาขา"
+      ]
+     ],
+     "colHl": {
+      "1": [
+       1,
+       1
+      ],
+      "2": [
+       2,
+       2
+      ],
+      "3": [
+       3,
+       3
+      ],
+      "4": [
+       4,
+       4
+      ]
+     }
+    },
+    {
+     "type": "html",
+     "x": 0,
+     "y": 650,
+     "w": 1600,
+     "h": 230,
+     "html": "\u003cdiv style=\"position:relative;width:100%;height:100%\">\u003cstyle>.pmw{position:absolute;top:0;left:555.0px;width:290px;height:230px}.pmp{opacity:0;transform:scale(.3);transform-origin:50% 100%;display:flex;flex-direction:column;align-items:center}.pmb{position:relative;background:#fff;border:3px solid #222;border-radius:14px;height:46px;width:290px;box-sizing:border-box}.pmb:after{content:'';position:absolute;left:50%;bottom:-12px;width:18px;height:18px;background:#fff;border-right:3px solid #222;border-bottom:3px solid #222;transform:translateX(-50%) rotate(45deg)}.pmt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:21px Sriracha, Mali, DeckThai, sans-serif;color:#222;white-space:nowrap;opacity:0}.pmbody{margin-top:16px}@keyframes pmmove{0%{left:555.0px}40.48%{left:555.0px}44.29%{left:795.0px}68.10%{left:795.0px}71.90%{left:1020.0px}95.71%{left:1020.0px}100.00%{left:1250.0px}}@keyframes pmpop{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}@keyframes pmbob{from{transform:translateY(0)}to{transform:translateY(-6px)}}.slide.active .pmw{animation:pmmove 21.0s ease-in-out forwards}.slide.active .pmp{animation:pmpop .45s ease-out 2.5s both}.slide.active .pmbody{animation:pmbob .5s ease-in-out 3s infinite alternate}@keyframes pmt0{0%{opacity:0}10.48%{opacity:0}11.90%{opacity:1}42.38%{opacity:1}43.33%{opacity:0}100%{opacity:0}}.slide.active .pmt0{animation:pmt0 21.0s linear forwards}@keyframes pmt1{0%{opacity:0}42.86%{opacity:0}44.29%{opacity:1}70.00%{opacity:1}70.95%{opacity:0}100%{opacity:0}}.slide.active .pmt1{animation:pmt1 21.0s linear forwards}@keyframes pmt2{0%{opacity:0}70.48%{opacity:0}71.90%{opacity:1}98.10%{opacity:1}99.05%{opacity:0}100%{opacity:0}}.slide.active .pmt2{animation:pmt2 21.0s linear forwards}@keyframes pmt3{0%{opacity:0}99.95%{opacity:0}100%{opacity:1}}.slide.active .pmt3{animation:pmt3 21.0s linear forwards}\u003c/style>\u003cdiv class=\"pmw\">\u003cdiv class=\"pmp\">\u003cdiv class=\"pmb\">\u003cdiv class=\"pmt pmt0\">ของตัวเองทำได้ครบ\u003c/div>\u003cdiv class=\"pmt pmt1\">ของคนอื่นดูได้อย่างเดียว\u003c/div>\u003cdiv class=\"pmt pmt2\">รับหรือปฏิเสธเท่านั้น\u003c/div>\u003cdiv class=\"pmt pmt3\">ทำแทนได้ แต่ต้องใส่เหตุผล\u003c/div>\u003c/div>\u003cdiv class=\"pmbody\">\u003csvg viewBox=\"0 78 250 200\" width=\"150\" height=\"120\" fill=\"none\" stroke=\"#222\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" xmlns=\"http://www.w3.org/2000/svg\">\u003cg transform=\"translate(250,0) scale(-1,1)\">\u003crect x=\"58\" y=\"86\" width=\"124\" height=\"86\" rx=\"10\" fill=\"#fff\"/>\u003crect x=\"72\" y=\"98\" width=\"96\" height=\"62\" rx=\"4\"/>\u003ccircle cx=\"104\" cy=\"116\" r=\"13\" fill=\"#fff\"/>\u003ccircle cx=\"136\" cy=\"116\" r=\"13\" fill=\"#fff\"/>\u003ccircle cx=\"104\" cy=\"118\" r=\"5\" fill=\"#222\"/>\u003ccircle cx=\"136\" cy=\"118\" r=\"5\" fill=\"#222\"/>\u003cpath d=\"M106 140c8 8 20 8 28 0\" stroke-width=\"5\"/>\u003cpath d=\"M40 180h160l14 22H26z\" fill=\"#fff\"/>\u003cpath d=\"M96 202l-8 64M144 202l8 64M76 266h16M148 266h16\"/>\u003cpath d=\"M44 132c-14 4-22 16-24 30\"/>\u003ccircle cx=\"20\" cy=\"166\" r=\"6\"/>\u003cpath d=\"M196 130c16 0 30-2 44-8\"/>\u003ccircle cx=\"244\" cy=\"120\" r=\"7\"/>\u003cpath d=\"M30 216 C32.4 225.6 32.4 225.6 42 228 C32.4 230.4 32.4 230.4 30 240 C27.6 230.4 27.6 230.4 18 228 C27.6 225.6 27.6 225.6 30 216Z\" fill=\"#FFD13F\" stroke-width=\"4\"/>\u003cpath d=\"M226 213 C227.8 220.2 227.8 220.2 235 222 C227.8 223.8 227.8 223.8 226 231 C224.2 223.8 224.2 223.8 217 222 C224.2 220.2 224.2 220.2 226 213Z\" fill=\"#FFD13F\" stroke-width=\"4\"/>\u003c/g>\u003c/svg>\u003c/div>\u003c/div>\u003c/div>\u003c/div>"
+    }
+   ],
+   "notes": "[คน 5  ประมาณ 40 วินาที  4 คลิก ไฮไลต์ทีละบทบาท]\n\nตารางนี้คือสิทธิ์ของแต่ละบทบาท\n[คลิก 1] ผู้รับผิดชอบทำได้ครบกับของของตัวเอง ทั้งดู ทบทวน ย้าย ส่งต่อ และดูประวัติ\n[คลิก 2] แต่กับของของคนอื่น ทำได้แค่ดูและค้นหา\n[คลิก 3] ผู้รับคนใหม่มีหน้าที่เดียว คือกดรับหรือปฏิเสธคำขอที่ส่งมาหาตัวเอง\n[คลิก 4] ผู้ดูแลระบบไม่ได้ใช้หน้าดูและค้นหาของ UC-01 เพราะใน Use Case Diagram ไม่ได้เป็น Actor ของ UC-01 แต่ระบุครุภัณฑ์ด้วยเลขครุภัณฑ์โดยตรง ทำรายการแทนได้ แต่ต้องระบุเหตุผล และการส่งต่อที่ทำแทนก็ยังต้องให้ผู้รับกดรับเหมือนเดิม ดูประวัติได้ทั้งสาขา\n\nทุกครั้งที่เปิดลิงก์จาก LINE ระบบตรวจสิทธิ์ก่อนแสดงข้อมูล (หัวข้อ 7.2.1)\nส่งต่อคน 6: แล้ว Release แรกจะทำอะไรบ้าง\n\nรายละเอียดที่ย้ายออกจากสไลด์: กรรมการตรวจนับไม่ได้สิทธิ์อัตโนมัติ ถ้าเป็นบุคลากรของสาขาใช้บัญชีผู้รับผิดชอบค้นหาทั้งสาขา และกรองรายการที่ยังไม่ทบทวนได้ (หมายเหตุ หัวข้อ 4.2)"
   },
   {
    "id": "release",
