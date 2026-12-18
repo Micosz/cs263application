@@ -4,7 +4,7 @@
 
 ## ไฟล์ในโฟลเดอร์นี้
 
-- `ภาคพิเศษ_5_finalProject_slide.pdf` สไลด์ปลายภาคสำหรับส่ง หน้าละสไลด์ 16:9 เปิดทุกขั้นของ build ไว้แล้ว สร้างจาก `index.html` ด้วย `scripts/slides-pdf.mjs`
+- `ภาคพิเศษ_5_finalProject_slide.pdf` สไลด์ปลายภาคสำหรับส่ง หน้าละสไลด์ 16:9 เปิดทุกขั้นของ build ไว้แล้ว มีเฉพาะปกถึงหน้าขอบคุณ (13 หน้า) ไม่รวมสไลด์สำรอง สร้างจาก `index.html` ด้วย `scripts/slides-pdf.mjs`
 - `SCRIPT.md` บทพูดล้วนแยกตามหน้า สร้างจากบทพูดในสไลด์ด้วย `node scripts/slides-script.mjs` แก้บทพูดในสไลด์แล้วรันใหม่ ไม่แก้ไฟล์นี้เอง คำกำกับในบทพูดของสไลด์ให้ใส่ในวงเล็บเหลี่ยม เช่น `[คลิก 2 กล้องซูมไปที่จอโปรเจกเตอร์]` จะได้ไม่หลุดเข้าไปใน SCRIPT.md
 - `ภาคพิเศษ_5_midProject_slide.pdf` สไลด์กลางภาค เก็บไว้อ้างอิง เด็คกลางภาคใน `index.html` ถูกแทนด้วยเด็คปลายภาคแล้ว ดูของเดิมได้จากประวัติ git
 
@@ -82,7 +82,7 @@
 1. ดึงข้อมูลสไลด์ออกมาแก้ `node scripts/slides-data.mjs extract deck.json`
 2. แก้ `deck.json` (หัวสไลด์ `headline`, กล่องอ้างอิง `ref`, บทพูด `notes`, ผู้พูด `speaker`, เวลา `seconds` เป็นวินาที)
 3. ใส่กลับ `node scripts/slides-data.mjs inject deck.json` แล้วเปิด `index.html` ตรวจทุกหน้า อย่า commit `deck.json`
-4. ส่งออก PDF `node scripts/slides-pdf.mjs` ได้ `docs/slides/ภาคพิเศษ_5_finalProject_slide.pdf`
+4. ส่งออก PDF `node scripts/slides-pdf.mjs` ได้ `docs/slides/ภาคพิเศษ_5_finalProject_slide.pdf` (ถึงหน้าขอบคุณ) ถ้าต้องการรวมสไลด์สำรองใช้ `node scripts/slides-pdf.mjs --all ไฟล์ปลายทาง.pdf`
 
 สคริปต์ PDF ใช้ Playwright Chromium ที่มีในเครื่อง (`require('playwright')`) ไม่ได้อยู่ใน package.json ถ้าหาไม่เจอให้ตั้ง `NODE_PATH` ไปที่ node_modules ที่มี playwright สคริปต์เปิด `index.html?print` ซึ่งเรียงทุกสไลด์เป็นหน้า 1600x900 px เปิดทุกขั้นของ build ไม่มีไฮไลต์และไม่มีการจาง พร้อมเลขหน้ามุมขวาล่าง
 
